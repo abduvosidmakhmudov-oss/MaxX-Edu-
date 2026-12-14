@@ -19,6 +19,7 @@ const AGES=[
  {id:'60+',label:'60+ yosh',mode:'play',limit:0,ui:'sen',src:'Active aging: xotira, mantiq, raqamli ko‘nikmalar.'}
 ];
 const ageById=id=>AGES.find(a=>a.id===id)||AGES[5];
+function escapeHTML(value){return String(value??'').replace(/[&<>\"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[ch]));}
 
 /* ================= ACHIEVEMENTS ================= */
 const ACH={
@@ -81,8 +82,8 @@ const ACADEMIES=[
    3:[['taraqqiyot','development'],["mas'uliyat",'responsibility'],['bilim','knowledge'],['tajriba','experience'],['muvaffaqiyat','success']]
  }},
  {id:'eng.spelling',name:'Imlo',desc:"To'g'ri yozish",ages:['6-8','9-12'],levels:2,prereq:['eng.vocab'],mech:'typing',content:{
-   1:[['apple','olma'],['book','kitob'],['water','suv'],['sun','quyosh'],['cat','mushuk']],
-   2:[['school','maktab'],['friend',"do'st"],['city','shahar'],['house','uy'],['good','yaxshi']]
+   1:[['olma','apple'],['kitob','book'],['suv','water'],['quyosh','sun'],['mushuk','cat']],
+   2:[['maktab','school'],["do'st",'friend'],['shahar','city'],['uy','house'],['yaxshi','good']]
  }},
  {id:'eng.sentences',name:'Gaplar',desc:'Gap tuzish',ages:['9-12','13-17','18-25'],levels:2,prereq:['eng.vocab'],mech:'sequence',content:{
    1:[["I","like","apples"],["She","is","a","teacher"],["We","go","to","school"],["He","has","a","cat"]],
@@ -272,7 +273,7 @@ const Store={
 };
 function defaultState(id){
  const today=new Date().toISOString().slice(0,10);
- return{activeId:id,user:{name:"O'quvchi",role:'self',parentId:null,ageGroup:null,pin:'1234',xp:0,streak:0,lastDay:null,achievements:[],interests:[],dailyDone:null,weeklyDone:null,screenSeconds:0,screenDate:today},
+ return{activeId:id,user:{name:"O'quvchi",role:'self',parentId:null,ageGroup:null,xp:0,streak:0,lastDay:null,achievements:[],interests:[],dailyDone:null,weeklyDone:null,screenSeconds:0,screenDate:today},
   children:[],skills:{},diagnosticsDone:false,diagHistory:[],
   stats:{totalCorrect:0,totalWrong:0,sessions:0},
   customContent:[],metacog:[]};
@@ -304,12 +305,29 @@ const Adaptive={
    const arr=Object.values(sk.items);
    const total=arr.reduce((a,b)=>a+b.correct+b.wrong,0)||1;
    const corr=arr.reduce((a,b)=>a+b.correct,0);
-   const speedBonus=(it.avgMs&&it.avgMs<8000)?0.03:0;
-   sk.mastery=Math.min(1,Math.round((corr/total+speedBonus)*100)/100);
+   sk.mastery=Math.min(1,Math.round((corr/total)*100)/100);
  },
  due(sk){const now=Date.now();return Object.entries(sk.items).filter(([,v])=>v.nextReview<=now).map(([k])=>k);}
 };
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+// Build multiple-choice options with normalized uniqueness (case/space/Unicode safe).
+function normalizeOption(value){
+ return String(value??'').normalize('NFKC').trim().replace(/\\s+/g,' ').toLocaleLowerCase();
+}
+function makeMCOptions(answer,candidates,count=4){
+ const correct=String(answer??'').trim();
+ if(!correct)return [];
+ const seen=new Set([normalizeOption(correct)]),wrong=[];
+ for(const candidate of shuffle(candidates.map(v=>String(v??'').trim()))){
+   const key=normalizeOption(candidate);
+   if(!key||seen.has(key))continue;
+   seen.add(key);wrong.push(String(candidate).trim());
+   if(wrong.length>=count-1)break;
+ }
+ if(wrong.length<count-1)return [];
+ return shuffle([correct,...wrong]);
+}
 
 /* ================= SOUND ================= */
 const Sound={
@@ -323,8 +341,8 @@ const Sound={
 
 /* ================= SYNC (Supabase) ================= */
 const Sync={
- async fetchProfile(id){if(!sb)return null;try{const{data}=await sb.from('profiles').select('*').eq('id',id).maybeSingle();return data||null;}catch(e){return null;}},
- async upsertProfile(s){if(!sb)return;try{const u=s.user;await sb.from('profiles').upsert({id:s.activeId,name:u.name,role:u.role,parent_id:u.parentId,age_group:u.ageGroup,pin:u.pin,xp:u.xp,streak:u.streak,last_day:u.lastDay,screen_seconds_today:u.screenSeconds,screen_date:u.screenDate,interests:u.interests||[],updated_at:new Date().toISOString()});}catch(e){}},
+ async fetchProfile(id){if(!sb)return null;try{const{data,error}=await sb.from('profiles').select('id,name,role,parent_id,age_group,xp,streak,last_day,screen_seconds_today,screen_date,interests').eq('id',id).maybeSingle();if(error)throw error;return data||null;}catch(e){console.warn('Profile fetch failed',e);return null;}},
+ async upsertProfile(s){if(!sb)return;try{const u=s.user;const{error}=await sb.from('profiles').upsert({id:s.activeId,name:u.name,role:u.role,parent_id:u.parentId,age_group:u.ageGroup,xp:u.xp,streak:u.streak,last_day:u.lastDay,screen_seconds_today:u.screenSeconds,screen_date:u.screenDate,interests:u.interests||[],updated_at:new Date().toISOString()});if(error)throw error;}catch(e){console.warn('Profile sync failed',e);}},
  async syncSkill(s,id){if(!sb)return;try{const sk=s.skills[id]||{mastery:0,levelsDone:[],items:{}};await sb.from('skill_progress').upsert({user_id:s.activeId,skill_id:id,mastery:sk.mastery,levels_done:sk.levelsDone,items:sk.items,updated_at:new Date().toISOString()});}catch(e){}},
  async loadSkills(id){if(!sb)return{};try{const{data}=await sb.from('skill_progress').select('*').eq('user_id',id);const m={};(data||[]).forEach(r=>{m[r.skill_id]={mastery:Number(r.mastery)||0,levelsDone:r.levels_done||[],items:r.items||{}};});return m;}catch(e){return{};}},
  async log(s,skillId,correct,wrong,dur,meta={}){if(!sb)return;try{await sb.from('activity_log').insert({user_id:s.activeId,skill_id:skillId,action:'session',correct,wrong,duration_sec:dur,meta});}catch(e){}},
@@ -438,7 +456,7 @@ startDiagnostic(){
   const age=this.state.user.ageGroup;
   const pool=[];
   ACADEMIES.forEach(a=>a.skills.forEach(sk=>{
-    if(sk.ages.includes(age) && sk.content && sk.content[1] && !sk.content.gen && sk.mech!=='card' && sk.mech!=='speaking' && sk.mech!=='dragdrop' && sk.mech!=='map'){
+    if(sk.ages.includes(age) && sk.content && Array.isArray(sk.content[1]) && ['mc','puzzle'].includes(sk.mech)){
       pool.push(sk);
     }
   }));
@@ -449,9 +467,8 @@ startDiagnostic(){
     const pairs=sk.content[1];
     if(!pairs||!pairs.length) return;
     const [q,a]=pairs[Math.floor(Math.random()*pairs.length)];
-    const opts=shuffle([...new Set([a,...pairs.map(x=>x[1])])]).slice(0,4);
-    while(opts.length<4) opts.push(String(Math.floor(Math.random()*30)+1));
-    qs.push({q,a,options:shuffle([a,...opts.slice(0,3)]),skillId:sk.id});
+    const options=makeMCOptions(a,pairs.map(x=>x[1]),4);
+    if(options.length===4)qs.push({q:String(q),a:String(a),options,skillId:sk.id});
   });
   this.session={idx:0,qs,correct:0};
   this.renderDiagQ(); this.show('diag');
@@ -465,7 +482,7 @@ startDiagnostic(){
      <div class="opts">${q.options.map((o,i)=>`<button class="opt" onclick="UI.diagAns(this,${i})">${o}</button>`).join('')}</div>`;
  },
  diagAns(btn,idx){
-   const s=this.session;const q=s.qs[s.idx];const ok=q.options[idx]===q.a;
+   const s=this.session;const q=s.qs[s.idx];const ok=normalizeOption(q.options[idx])===normalizeOption(q.a);
    document.querySelectorAll('.opt').forEach(b=>b.disabled=true);
    if(ok){btn.classList.add('ok');s.correct++;Sound.ok();}else{btn.classList.add('bad');document.querySelectorAll('.opt').forEach(b=>{if(b.textContent===q.a)b.classList.add('ok');});Sound.bad();}
    setTimeout(()=>{s.idx++;this.renderDiagQ();},ok?400:850);
@@ -486,7 +503,7 @@ startDiagnostic(){
    const today=new Date().toISOString().slice(0,10);
    if(this.state.user.screenDate!==today){this.state.user.screenDate=today;this.state.user.screenSeconds=0;}
    if(ag.limit>0){
-     this.state.user.screenSeconds=(this.state.user.screenSeconds||0)+sec;
+     this.state.user.screenSeconds=(this.state.user.screenSeconds||0)+Math.max(0,Math.floor(sec));
      if(this.state.user.screenSeconds>=ag.limit*60){Game.toast('⏱ Ekran vaqti tugadi. Ota-ona bilan real o‘yinga o‘ting.');}
    }
    Store.save(this.state);
@@ -506,7 +523,7 @@ startDiagnostic(){
    document.getElementById('s-dash').innerHTML=`
      <div class="card" style="margin-bottom:10px">
        <div class="row" style="justify-content:space-between">
-         <div><h2>Salom, ${s.user.name}! 👋</h2><p class="mu">${Game.rank(s.user.xp)} · ${Game.level(s.user.xp)}-level · ${ag.label}</p></div>
+         <div><h2>Salom, ${escapeHTML(s.user.name)}! 👋</h2><p class="mu">${Game.rank(s.user.xp)} · ${Game.level(s.user.xp)}-level · ${ag.label}</p></div>
          <div class="ct"><div class="big">${s.user.xp}</div><div class="mu">XP</div></div>
        </div>
        <div class="bar"><i style="width:${Math.min(100,(s.user.xp%200)/2)}%"></i></div>
@@ -526,7 +543,7 @@ startDiagnostic(){
      <div class="card" style="margin-bottom:10px">
        <div class="row" style="justify-content:space-between">
          <div><b>📅 Haftalik challenge</b><p class="mu" style="font-size:.78rem">10 ta boss savol · +200 XP</p></div>
-         <button class="btn sm gh" onclick="UI.startWeekly()">Boshlash</button>
+         <button class="btn sm gh" ${s.user.weeklyDone===weeklyKey(new Date())?'disabled':''} onclick="UI.startWeekly()">${s.user.weeklyDone===weeklyKey(new Date())?'✅ Bajarildi':'Boshlash'}</button>
        </div>
      </div>
      <h3 style="margin:12px 0 8px">📚 Akademiyalar (${ag.label})</h3>
@@ -578,7 +595,7 @@ startDiagnostic(){
  getPairs(sk,lvl){
    if(sk.content?.gen)return sk.content.gen(lvl);
    const base=(sk.content&&sk.content[lvl])||[];
-   const custom=this.state.customContent.filter(c=>c.skill_id===sk.id&&Number(c.level||1)===Number(lvl)).map(c=>[c.prompt,c.answer]);
+   const custom=this.state.customContent.filter(c=>c.skill_id===sk.id&&Number(c.level||1)===Number(lvl)).map(c=>[escapeHTML(c.prompt),escapeHTML(c.answer)]);
    return [...base,...custom];
  },
  buildMC(sk,lvl,count=8){
@@ -589,7 +606,7 @@ startDiagnostic(){
    const rest=shuffle(pairs.filter(p=>!picked.includes(p)));
    while(picked.length<count&&rest.length)picked.push(rest.shift());
    picked=picked.slice(0,count);
-   return picked.map(([q,a])=>{const pool=pairs.map(x=>x[1]);const dist=shuffle([...new Set(pool)].filter(x=>x!==a)).slice(0,3);while(dist.length<3){const r=String(Math.floor(Math.random()*80)+1);if(r!==a&&!dist.includes(r))dist.push(r);}return{q,a,options:shuffle([a,...dist])};});
+   return picked.map(([q,a])=>{const options=makeMCOptions(a,pairs.map(x=>x[1]),4);return options.length===4?{q:String(q),a:String(a),options}:null;}).filter(Boolean);
  },
 
  startSkill(skillId){
@@ -597,8 +614,7 @@ startDiagnostic(){
    if(!sk||!this.isUnlocked(sk))return;
    const ag=ageById(this.state.user.ageGroup);
    if(ag.limit>0&&(this.state.user.screenSeconds||0)>=ag.limit*60){
-     const p=prompt('Ekran vaqti tugadi. Davom etish uchun ota-ona PIN (1234):');
-     if(p!==this.state.user.pin){Game.toast('PIN noto‘g‘ri');return;}
+     Game.toast('⏱ Bugungi ekran vaqti tugadi. Davom etish uchun ota-ona bilan kelishing.');return;
    }
    const st=Adaptive.init(this.state,skillId);
    let lvl=1;for(let i=1;i<=sk.levels;i++){if(!st.levelsDone.includes(i)){lvl=i;break;}}
@@ -616,7 +632,7 @@ startDiagnostic(){
    else if(mech==='simulation'){session={mech:'sim',scenarios:shuffle(sk.content.scenarios||[]) };}
    else session={mech:'mc',questions:this.buildMC(sk,lvl,8)};
    this.currentGame={sk,ac,lvl,session,start:Date.now(),correct:0,wrong:0,idx:0};
-   this.renderGame();this.show('game');this.trackScreenTime(5);
+   this.renderGame();this.show('game');
  },
 
  renderGame(){
@@ -667,10 +683,10 @@ startDiagnostic(){
  ansMC(btn,idx){
    const g=this.currentGame;const q=g.session.questions[g.idx];const ms=Date.now()-(g._qStart||Date.now());
    document.querySelectorAll('.opt').forEach(b=>b.disabled=true);
-   const ok=q.options[idx]===q.a;
+   const ok=normalizeOption(q.options[idx])===normalizeOption(q.a);
    if(ok){btn.classList.add('ok');g.correct++;Game.addXP(this.state,10);Game.haptic();Sound.ok();}
    else{btn.classList.add('bad');g.wrong++;document.querySelectorAll('.opt').forEach(b=>{if(b.textContent===q.a)b.classList.add('ok');});Game.haptic('heavy');Sound.bad();Game.toast('To‘g‘ri: '+q.a);}
-   Adaptive.record(this.state,g.sk.id,q.q,ok,ms);Game.touchStreak(this.state);this.trackScreenTime(3);
+   Adaptive.record(this.state,g.sk.id,q.q,ok,ms);Game.touchStreak(this.state);
    Store.save(this.state);Sync.syncSkill(this.state,g.sk.id);Sync.upsertProfile(this.state);
    setTimeout(()=>{g.idx++;this.renderMC(false);},ok?450:950);
  },
@@ -693,7 +709,7 @@ startDiagnostic(){
    clearInterval(this._ti);
    const g=this.currentGame;const q=g.session.questions[g.idx];const ms=Date.now()-(g._qStart||Date.now());
    document.querySelectorAll('.opt').forEach(b=>b.disabled=true);
-   const ok=q.options[idx]===q.a;
+   const ok=normalizeOption(q.options[idx])===normalizeOption(q.a);
    if(ok){btn.classList.add('ok');g.correct++;Game.addXP(this.state,12);Sound.ok();}else{btn.classList.add('bad');g.wrong++;document.querySelectorAll('.opt').forEach(b=>{if(b.textContent===q.a)b.classList.add('ok');});Sound.bad();}
    Adaptive.record(this.state,g.sk.id,q.q,ok,ms);Game.touchStreak(this.state);Store.save(this.state);Sync.syncSkill(this.state,g.sk.id);
    setTimeout(()=>{g.idx++;this.renderSpeed();},ok?350:800);
@@ -799,7 +815,7 @@ startDiagnostic(){
  ansPuzzle(btn,idx){
    const g=this.currentGame;const q=g.session.questions[g.idx];const ms=Date.now()-(g._qStart||Date.now());
    document.querySelectorAll('.opt').forEach(b=>b.disabled=true);
-   const ok=q.options[idx]===q.a;
+   const ok=normalizeOption(q.options[idx])===normalizeOption(q.a);
    if(ok){btn.classList.add('ok');g.correct++;Game.addXP(this.state,12);Sound.ok();}else{btn.classList.add('bad');g.wrong++;document.querySelectorAll('.opt').forEach(b=>{if(b.textContent===q.a)b.classList.add('ok');});Sound.bad();}
    Adaptive.record(this.state,g.sk.id,q.q,ok,ms);Game.touchStreak(this.state);Store.save(this.state);
    setTimeout(()=>{g.idx++;this.renderPuzzle();},ok?450:1000);
@@ -854,15 +870,17 @@ startDiagnostic(){
    const total=g.session.mech==='matching'?g.session.pairs.length:g.session.mech==='memory'?g.session.totalPairs:g.session.mech==='sequence'?1:(g.session.questions?.length||g.session.words?.length||g.session.scenarios?.length||1);
    const acc=Math.round(g.correct/Math.max(1,g.correct+g.wrong)*100);
    const passed=(g.correct+g.wrong)>0&&acc>=80;
-   if(passed&&!sk.levelsDone.includes(g.lvl)){sk.levelsDone.push(g.lvl);Game.addXP(s,50);if(sk.levelsDone.length===g.sk.levels)Game.unlock(s,'first_skill');}
+   if(!g.daily&&!g.weekly&&passed&&!sk.levelsDone.includes(g.lvl)){sk.levelsDone.push(g.lvl);Game.addXP(s,50);if(sk.levelsDone.length===g.sk.levels)Game.unlock(s,'first_skill');}
+   if(g.daily){s.user.dailyDone=new Date().toISOString().slice(0,10);if(passed)Game.addXP(s,50);}
+   if(g.weekly){s.user.weeklyDone=weeklyKey(new Date());if(passed)Game.addXP(s,200);}
    if(s.stats.totalCorrect>=50)Game.unlock(s,'c50');
    if(s.stats.totalCorrect>=200)Game.unlock(s,'c200');
    if(s.user.streak>=7)Game.unlock(s,'streak7');
    if(s.user.streak>=30)Game.unlock(s,'streak30');
    if(acc===100)Game.unlock(s,'perfect');
    s.stats.sessions++;
-   Store.save(s);Sync.syncSkill(s,g.sk.id);Sync.upsertProfile(s);
-   Sync.log(s,g.sk.id,g.correct,g.wrong,Math.round((Date.now()-g.start)/1000),{mech:g.session.mech,acc});
+   Store.save(s);if(!g.weekly)Sync.syncSkill(s,g.sk.id);Sync.upsertProfile(s);
+   if(!g.weekly)Sync.log(s,g.sk.id,g.correct,g.wrong,Math.round((Date.now()-g.start)/1000),{mech:g.session.mech,acc});
    Sound.win();
    document.getElementById('s-res').innerHTML=`
      <div class="card ct" style="max-width:560px;margin:14px auto">
@@ -907,8 +925,7 @@ startDiagnostic(){
 
  /* -------- PARENT PANEL -------- */
  async renderParent(){
-   const pin=prompt('Ota-ona paneli PIN (1234):');
-   if(pin!==this.state.user.pin){Game.toast('PIN noto‘g‘ri');return;}
+   Game.toast('Ota-ona paneli vaqtincha yopiq: alohida ota-ona autentifikatsiyasi hali serverda sozlanmagan.');return;
    const s=this.state;const kids=s.children||[];
    const skills=Object.entries(s.skills).map(([id,st])=>({id,m:Math.round((st.mastery||0)*100),lv:st.levelsDone?.length||0})).sort((a,b)=>a.m-b.m);
    document.getElementById('s-parent').innerHTML=`
@@ -943,7 +960,7 @@ startDiagnostic(){
    const ach=s.user.achievements.length?s.user.achievements.map(a=>`<div class="ach"><span>🏆</span><div><b>${a.title}</b></div></div>`).join(''):'<p class="mu">Hali yutuqlar yo‘q</p>';
    document.getElementById('s-prof').innerHTML=`
      <div class="card">
-       <h2>👤 ${s.user.name}</h2>
+       <h2>👤 ${escapeHTML(s.user.name)}</h2>
        <p class="mu">${Game.rank(s.user.xp)} · ${Game.level(s.user.xp)}-level · ${s.user.xp} XP</p>
        <p class="mu" style="font-size:.78rem;margin-top:4px">Yosh: ${ageById(s.user.ageGroup).label} · Rol: ${s.user.role}</p>
        <div class="row" style="margin-top:12px"><div class="pill">🔥 ${s.user.streak}</div><div class="pill">✅ ${s.stats.totalCorrect}</div><div class="pill">❌ ${s.stats.totalWrong}</div><div class="pill">🎮 ${s.stats.sessions}</div></div>
@@ -972,18 +989,18 @@ startDiagnostic(){
    document.getElementById('s-lb').innerHTML='<h2>🏆 Reyting</h2><p class="mu" style="margin-top:8px">Yuklanmoqda...</p>';this.show('lb');
    let list=[];
    if(sb)try{const{data}=await sb.from('leaderboard').select('*');if(data&&data.length)list=data;}catch(e){}
-   if(!list.length)list=[{id:'me',name:this.state.user.name+' (Siz)',xp:this.state.user.xp,age_group:this.state.user.ageGroup}];
-   else if(!list.find(x=>x.id===this.state.activeId)){list.push({id:this.state.activeId,name:this.state.user.name+' (Siz)',xp:this.state.user.xp,age_group:this.state.user.ageGroup});list.sort((a,b)=>b.xp-a.xp);}
+   if(!list.length)list=[{id:'me',name:escapeHTML(this.state.user.name)+' (Siz)',xp:this.state.user.xp,age_group:this.state.user.ageGroup}];
+   else if(!list.find(x=>x.id===this.state.activeId)){list.push({id:this.state.activeId,name:escapeHTML(this.state.user.name)+' (Siz)',xp:this.state.user.xp,age_group:this.state.user.ageGroup});list.sort((a,b)=>b.xp-a.xp);}
    document.getElementById('s-lb').innerHTML=`
      <h2 style="margin-bottom:10px">🏆 Reyting</h2>
-     <div class="grid">${list.slice(0,50).map((u,i)=>`<div class="lb ${u.id===this.state.activeId?'me':''}"><div><b>#${i+1}</b> · ${u.name} <span class="mu" style="font-size:.7rem">${u.age_group?ageById(u.age_group).label:''}</span></div><div class="tag">${u.xp} XP</div></div>`).join('')}</div>
+     <div class="grid">${list.slice(0,50).map((u,i)=>`<div class="lb ${u.id===this.state.activeId?'me':''}"><div><b>#${i+1}</b> · ${escapeHTML(u.name)} <span class="mu" style="font-size:.7rem">${u.age_group?ageById(u.age_group).label:''}</span></div><div class="tag">${u.xp} XP</div></div>`).join('')}</div>
      <p class="mu ct" style="font-size:.72rem;margin-top:12px">Real Supabase ma’lumotlari</p>`;
    this.show('lb');
  },
 
  /* -------- ADMIN -------- */
  async renderAdmin(){
-   const pin=prompt('Admin PIN (1234):');if(pin!==this.state.user.pin){Game.toast('PIN noto‘g‘ri');return;}
+   Game.toast('Admin panel xavfsiz server autentifikatsiyasi sozlanmaguncha yopiq.');return;
    const allSkills=[];ACADEMIES.forEach(a=>a.skills.forEach(sk=>allSkills.push(sk)));
    document.getElementById('s-admin').innerHTML=`
      <button class="btn sm gh" onclick="UI.renderProfile()">← Orqaga</button>
@@ -1058,20 +1075,49 @@ startDiagnostic(){
 
 /* ================= DAILY / WEEKLY ================= */
 function dailyChallenge(){
- const s=UI.state;const today=new Date().toISOString().slice(0,10);
+ const s=UI.state,ageLimit=ageById(s.user.ageGroup);if(ageLimit.limit>0&&(s.user.screenSeconds||0)>=ageLimit.limit*60){Game.toast('Bugungi ekran vaqti tugadi.');return;}const today=new Date().toISOString().slice(0,10);
  if(s.user.dailyDone===today){Game.toast('Bugun bajarildi ✅');return;}
  const ag=ageById(s.user.ageGroup);
- const pool=[];ACADEMIES.forEach(a=>a.skills.forEach(sk=>{if(sk.ages.includes(ag.id)&&sk.mech!=='card'&&!sk.content?.gen)pool.push({a,sk});}));
- if(!pool.length){Game.toast('Bu yoshda kartalar ishlatiladi');return;}
+ const pool=[];ACADEMIES.forEach(a=>a.skills.forEach(sk=>{if(sk.ages.includes(ag.id)&&['mc','speed','audio','puzzle'].includes(sk.mech)&&!sk.content?.gen&&Array.isArray(sk.content?.[1])&&sk.content[1].length>=5)pool.push({a,sk});}));
+ if(!pool.length){Game.toast('Bu yosh uchun 5 savolli topshiriq topilmadi.');return;}
  const{a,sk}=pool[Math.floor(Math.random()*pool.length)];
- const qs=UI.buildMC(sk,1,5);if(!qs.length){Game.toast('Savol yo‘q');return;}
+ const qs=UI.buildMC(sk,1,5);if(qs.length<5){Game.toast('Topshiriq tayyorlanmadi.');return;}
  UI.currentGame={sk,ac:a,lvl:1,session:{mech:'mc',questions:qs},start:Date.now(),correct:0,wrong:0,idx:0,daily:true};
  UI.renderMC(false);UI.show('game');
 }
 
+function weeklyKey(date){
+ const d=new Date(Date.UTC(date.getFullYear(),date.getMonth(),date.getDate()));
+ const day=d.getUTCDay()||7;d.setUTCDate(d.getUTCDate()+4-day);
+ const yearStart=new Date(Date.UTC(d.getUTCFullYear(),0,1));
+ const week=Math.ceil((((d-yearStart)/86400000)+1)/7);
+ return d.getUTCFullYear()+'-W'+String(week).padStart(2,'0');
+}
+UI.startWeekly=function(){
+ const s=this.state,ageLimit=ageById(s.user.ageGroup);if(ageLimit.limit>0&&(s.user.screenSeconds||0)>=ageLimit.limit*60){Game.toast('Bugungi ekran vaqti tugadi.');return;}const key=weeklyKey(new Date());
+ if(s.user.weeklyDone===key){Game.toast('Bu haftalik topshiriq bajarilgan.');return;}
+ const age=ageById(s.user.ageGroup).id,items=[];
+ ACADEMIES.forEach(a=>a.skills.forEach(sk=>{
+   if(!sk.ages.includes(age)||!['mc','speed','audio','puzzle'].includes(sk.mech)||!Array.isArray(sk.content?.[1]))return;
+   const pairs=this.getPairs(sk,1);
+   pairs.forEach(([q,answer])=>{
+     const options=makeMCOptions(answer,pairs.map(p=>p[1]),4);
+     if(options.length===4)items.push({q:String(q),a:String(answer),options});
+   });
+ }));
+ const questions=shuffle(items).slice(0,10);
+ if(questions.length<10){Game.toast('Haftalik challenge uchun yetarli savol mavjud emas.');return;}
+ const sk={id:'challenge.weekly',name:'Haftalik challenge',levels:1};
+ this.currentGame={sk,ac:ACADEMIES[0],lvl:1,session:{mech:'mc',questions},start:Date.now(),correct:0,wrong:0,idx:0,weekly:true};
+ this.renderMC(false);this.show('game');
+};
+
 /* ================= BOOT ================= */
 (async function boot(){
  let s=Store.load();
+ let screenTimeLastTick=Date.now();
+ setInterval(()=>{const now=Date.now(),elapsed=Math.floor((now-screenTimeLastTick)/1000);screenTimeLastTick=now;const active=document.querySelector('.screen.on');if(document.visibilityState==='visible'&&active&&active.id!=='s-onb'&&elapsed>0&&elapsed<=30)UI.trackScreenTime(elapsed);},10000);
+ document.addEventListener('visibilitychange',()=>{screenTimeLastTick=Date.now();});
  const tg=window.Telegram?.WebApp;
  try{if(tg){tg.ready();tg.expand();if(tg.setHeaderColor)tg.setHeaderColor('#0b1020');}}catch(e){}
  const tgUser=tg?.initDataUnsafe?.user;
@@ -1088,7 +1134,7 @@ function dailyChallenge(){
      s.user.xp=Math.max(s.user.xp,Number(r.xp)||0);
      s.user.streak=Number(r.streak)||s.user.streak;
      s.user.lastDay=r.last_day||s.user.lastDay;
-     s.user.pin=r.pin||'1234';
+     
      s.user.interests=r.interests||[];
      s.user.screenSeconds=Number(r.screen_seconds_today)||0;
      s.user.screenDate=r.screen_date||s.user.screenDate;

@@ -28,11 +28,10 @@ UI.renderSpeaking = function(){
       <button class="btn sm" onclick="UI.speak('${word}')">🔊 Eshiting</button>
     </div>
     <div class="ct">
-      ${SR ? `<button class="btn" onclick="UI.startSpeak('${word}')">🎤 Gapirish</button>` : `<p class="mu" style="font-size:.8rem">Bu qurilmada ovoz aniqlash mavjud emas.<br>“Eshiting”ni bosing, takrorlang, keyin “Bajardim”ni bosing.</p>`}
+      ${SR ? `<button class="btn" onclick="UI.startSpeak('${word}')">🎤 Gapirish</button>` : `<p class="mu" style="font-size:.8rem">Bu qurilmada ovoz aniqlash mavjud emas.<br>“Eshiting”ni bosing, takrorlang, keyin O‘tkazish tugmasidan foydalaning.</p>`}
       <div id="speakRes" style="margin-top:10px;min-height:24px"></div>
     </div>
     <div class="ct" style="margin-top:12px">
-      <button class="btn sm gh" onclick="UI.spDone()">✅ Bajardim (+10 XP)</button>
       <button class="btn sm gh" onclick="UI.spSkip()">O‘tkazish</button>
     </div>`;
 };
@@ -41,32 +40,30 @@ UI.startSpeak = function(word){
   if(!SR){ Game.toast('Ovoz aniqlash yo‘q'); return; }
   const rec = new SR();
   rec.lang = 'en-US'; rec.interimResults = false; rec.maxAlternatives = 1;
+  this.currentGame._speechStart=Date.now();
   document.getElementById('speakRes').innerHTML = '<p class="mu">🎤 Tinglayapman...</p>';
   rec.onresult = (e) => {
     const heard = (e.results[0][0].transcript || '').toLowerCase().trim();
-    const ok = heard.includes(word.toLowerCase());
+    const ok = heard.split(/\s+/).includes(word.toLowerCase());
     if(ok){
       this._sp.idx++; this.currentGame.correct++;
-      Game.addXP(this.state, 15); Sound.ok();
+      Adaptive.record(this.state,this.currentGame.sk.id,word,true,Date.now()-(this.currentGame._speechStart||Date.now()));
+      Store.save(this.state);Sync.syncSkill(this.state,this.currentGame.sk.id);Sound.ok();
       document.getElementById('speakRes').innerHTML = `<p style="color:var(--g)">✅ Ajoyib! Eshitildi: "${heard}"</p>`;
       setTimeout(()=>this.renderSpeaking(), 900);
     } else {
-      document.getElementById('speakRes').innerHTML = `<p style="color:var(--b)">❌ Eshitildi: "${heard}". Yana urinib ko‘ring yoki “Bajardim”ni bosing.</p>`;
+      document.getElementById('speakRes').innerHTML = `<p style="color:var(--b)">❌ Eshitildi: "${heard}". Yana urinib ko‘ring yoki o‘tkazing.</p>`;
     }
   };
   rec.onerror = (e) => {
-    document.getElementById('speakRes').innerHTML = `<p class="mu">Xato: ${e.error}. “Bajardim”ni bosing.</p>`;
+    document.getElementById('speakRes').innerHTML = `<p class="mu">Xato: ${e.error}. O‘tkazish tugmasidan foydalaning.</p>`;
   };
   try{ rec.start(); } catch(err){ document.getElementById('speakRes').innerHTML='<p class="mu">Mikrofon ochilmadi</p>'; }
 };
-UI.spDone = function(){
-  this._sp.idx++; this.currentGame.correct++;
-  Game.addXP(this.state, 10); Sound.ok();
-  Game.touchStreak(this.state); Store.save(this.state);
-  this.renderSpeaking();
-};
 UI.spSkip = function(){
+  const word=this.currentGame.session.words[this._sp.idx];
   this._sp.idx++; this.currentGame.wrong++;
+  Adaptive.record(this.state,this.currentGame.sk.id,word,false,0);Store.save(this.state);Sync.syncSkill(this.state,this.currentGame.sk.id);
   this.renderSpeaking();
 };
 
@@ -107,8 +104,8 @@ UI.ddPlace = function(i){
   if(!item) return;
   if(item.target === target.key){
     d.placed[i] = item.emoji; d.sel = null;
-    this.currentGame.correct++; Game.addXP(this.state, 10); Sound.ok();
-    Store.save(this.state);
+    this.currentGame.correct++; Adaptive.record(this.state,this.currentGame.sk.id,target.label,true,0);Sound.ok();
+    Store.save(this.state);Sync.syncSkill(this.state,this.currentGame.sk.id);
     if(Object.keys(d.placed).length === this.currentGame.session.targets.length){
       setTimeout(()=>this.finishGame(), 700); return;
     }
@@ -149,8 +146,8 @@ UI.mpAns = function(name){
   const mp = this._mp;
   const q = this.currentGame.session.items[mp.idx];
   const ok = name.toLowerCase() === q.a.toLowerCase();
-  if(ok){ mp.idx++; this.currentGame.correct++; Game.addXP(this.state, 12); Sound.ok(); Store.save(this.state); }
-  else { this.currentGame.wrong++; Sound.bad(); Game.toast('To‘g‘ri: ' + q.a); return; }
+  if(ok){ mp.idx++; this.currentGame.correct++; Adaptive.record(this.state,this.currentGame.sk.id,q.q,true,0);Sound.ok();Store.save(this.state);Sync.syncSkill(this.state,this.currentGame.sk.id); }
+  else { this.currentGame.wrong++; Adaptive.record(this.state,this.currentGame.sk.id,q.q,false,0);Store.save(this.state);Sync.syncSkill(this.state,this.currentGame.sk.id);Sound.bad();Game.toast('To‘g‘ri: ' + q.a); return; }
   setTimeout(()=>this.renderMap(), 500);
 };
 
@@ -162,8 +159,7 @@ UI.startSkill = function(skillId){
   if(!sk || !this.isUnlocked(sk)) return origStartSkill(skillId);
   const ag = ageById(this.state.user.ageGroup);
   if(ag.limit > 0 && (this.state.user.screenSeconds||0) >= ag.limit*60){
-    const p = prompt('Ekran vaqti tugadi. Davom etish uchun ota-ona PIN (1234):');
-    if(p !== this.state.user.pin){ Game.toast('PIN noto‘g‘ri'); return; }
+    Game.toast('⏱ Bugungi ekran vaqti tugadi.');return;
   }
   const st = Adaptive.init(this.state, skillId);
   let lvl = 1;
@@ -184,7 +180,6 @@ UI.startSkill = function(skillId){
   this.currentGame = { sk, ac: this.findAcademy(sk.id), lvl, session, start: Date.now(), correct:0, wrong:0, idx:0 };
   this.renderGame();
   this.show('game');
-  this.trackScreenTime(5);
 };
 UI.findAcademy = function(skillId){
   for(const a of ACADEMIES) for(const sk of a.skills) if(sk.id === skillId) return a;
@@ -328,8 +323,8 @@ addSkill('geo', {
 /* ============== 4. ADMIN CRUD ============== */
 
 UI.renderAdmin = async function(){
-  const pin = prompt('Admin PIN (1234):');
-  if(pin !== this.state.user.pin){ Game.toast('PIN noto‘g‘ri'); return; }
+  Game.toast('Admin panel xavfsiz server autentifikatsiyasi sozlanmaguncha o‘chirildi.');
+  return;
   const allSkills = [];
   ACADEMIES.forEach(a => a.skills.forEach(sk => allSkills.push({...sk, academy:a.name})));
   
