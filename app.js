@@ -669,7 +669,7 @@ startDiagnostic(){
    const ok=q.options[idx]===q.a;
    if(ok){btn.classList.add('ok');g.correct++;Game.addXP(this.state,10);Game.haptic();Sound.ok();}
    else{btn.classList.add('bad');g.wrong++;document.querySelectorAll('.opt').forEach(b=>{if(b.textContent===q.a)b.classList.add('ok');});Game.haptic('heavy');Sound.bad();Game.toast('To‘g‘ri: '+q.a);}
-   Adaptive.record(this.state,g.sk.id,q.q,ok,ms);Game.touchStreak(this.state);this.trackScreenTime(3);
+   Adaptive.record(this.state,g.sk.id,q.q,ok,ms);Game.touchStreak(this.state);
    Store.save(this.state);Sync.syncSkill(this.state,g.sk.id);Sync.upsertProfile(this.state);
    setTimeout(()=>{g.idx++;this.renderMC(false);},ok?450:950);
  },
