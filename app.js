@@ -976,7 +976,7 @@ startDiagnostic(){
    else if(!list.find(x=>x.id===this.state.activeId)){list.push({id:this.state.activeId,name:escapeHTML(this.state.user.name)+' (Siz)',xp:this.state.user.xp,age_group:this.state.user.ageGroup});list.sort((a,b)=>b.xp-a.xp);}
    document.getElementById('s-lb').innerHTML=`
      <h2 style="margin-bottom:10px">🏆 Reyting</h2>
-     <div class="grid">${list.slice(0,50).map((u,i)=>`<div class="lb ${u.id===this.state.activeId?'me':''}"><div><b>#${i+1}</b> · ${u.name} <span class="mu" style="font-size:.7rem">${u.age_group?ageById(u.age_group).label:''}</span></div><div class="tag">${u.xp} XP</div></div>`).join('')}</div>
+     <div class="grid">${list.slice(0,50).map((u,i)=>`<div class="lb ${u.id===this.state.activeId?'me':''}"><div><b>#${i+1}</b> · ${escapeHTML(u.name)} <span class="mu" style="font-size:.7rem">${u.age_group?ageById(u.age_group).label:''}</span></div><div class="tag">${u.xp} XP</div></div>`).join('')}</div>
      <p class="mu ct" style="font-size:.72rem;margin-top:12px">Real Supabase ma’lumotlari</p>`;
    this.show('lb');
  },
