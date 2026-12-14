@@ -862,8 +862,8 @@ startDiagnostic(){
    if(s.user.streak>=30)Game.unlock(s,'streak30');
    if(acc===100)Game.unlock(s,'perfect');
    s.stats.sessions++;
-   Store.save(s);Sync.syncSkill(s,g.sk.id);Sync.upsertProfile(s);
-   Sync.log(s,g.sk.id,g.correct,g.wrong,Math.round((Date.now()-g.start)/1000),{mech:g.session.mech,acc});
+   Store.save(s);if(!g.weekly)Sync.syncSkill(s,g.sk.id);Sync.upsertProfile(s);
+   if(!g.weekly)Sync.log(s,g.sk.id,g.correct,g.wrong,Math.round((Date.now()-g.start)/1000),{mech:g.session.mech,acc});
    Sound.win();
    document.getElementById('s-res').innerHTML=`
      <div class="card ct" style="max-width:560px;margin:14px auto">
