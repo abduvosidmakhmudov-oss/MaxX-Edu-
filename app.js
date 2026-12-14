@@ -19,6 +19,7 @@ const AGES=[
  {id:'60+',label:'60+ yosh',mode:'play',limit:0,ui:'sen',src:'Active aging: xotira, mantiq, raqamli ko‘nikmalar.'}
 ];
 const ageById=id=>AGES.find(a=>a.id===id)||AGES[5];
+function escapeHTML(value){return String(value??'').replace(/[&<>\"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[ch]));}
 
 /* ================= ACHIEVEMENTS ================= */
 const ACH={
@@ -505,7 +506,7 @@ startDiagnostic(){
    document.getElementById('s-dash').innerHTML=`
      <div class="card" style="margin-bottom:10px">
        <div class="row" style="justify-content:space-between">
-         <div><h2>Salom, ${s.user.name}! 👋</h2><p class="mu">${Game.rank(s.user.xp)} · ${Game.level(s.user.xp)}-level · ${ag.label}</p></div>
+         <div><h2>Salom, ${escapeHTML(s.user.name)}! 👋</h2><p class="mu">${Game.rank(s.user.xp)} · ${Game.level(s.user.xp)}-level · ${ag.label}</p></div>
          <div class="ct"><div class="big">${s.user.xp}</div><div class="mu">XP</div></div>
        </div>
        <div class="bar"><i style="width:${Math.min(100,(s.user.xp%200)/2)}%"></i></div>
@@ -577,7 +578,7 @@ startDiagnostic(){
  getPairs(sk,lvl){
    if(sk.content?.gen)return sk.content.gen(lvl);
    const base=(sk.content&&sk.content[lvl])||[];
-   const custom=this.state.customContent.filter(c=>c.skill_id===sk.id&&Number(c.level||1)===Number(lvl)).map(c=>[c.prompt,c.answer]);
+   const custom=this.state.customContent.filter(c=>c.skill_id===sk.id&&Number(c.level||1)===Number(lvl)).map(c=>[escapeHTML(c.prompt),escapeHTML(c.answer)]);
    return [...base,...custom];
  },
  buildMC(sk,lvl,count=8){
@@ -942,7 +943,7 @@ startDiagnostic(){
    const ach=s.user.achievements.length?s.user.achievements.map(a=>`<div class="ach"><span>🏆</span><div><b>${a.title}</b></div></div>`).join(''):'<p class="mu">Hali yutuqlar yo‘q</p>';
    document.getElementById('s-prof').innerHTML=`
      <div class="card">
-       <h2>👤 ${s.user.name}</h2>
+       <h2>👤 ${escapeHTML(s.user.name)}</h2>
        <p class="mu">${Game.rank(s.user.xp)} · ${Game.level(s.user.xp)}-level · ${s.user.xp} XP</p>
        <p class="mu" style="font-size:.78rem;margin-top:4px">Yosh: ${ageById(s.user.ageGroup).label} · Rol: ${s.user.role}</p>
        <div class="row" style="margin-top:12px"><div class="pill">🔥 ${s.user.streak}</div><div class="pill">✅ ${s.stats.totalCorrect}</div><div class="pill">❌ ${s.stats.totalWrong}</div><div class="pill">🎮 ${s.stats.sessions}</div></div>
@@ -971,8 +972,8 @@ startDiagnostic(){
    document.getElementById('s-lb').innerHTML='<h2>🏆 Reyting</h2><p class="mu" style="margin-top:8px">Yuklanmoqda...</p>';this.show('lb');
    let list=[];
    if(sb)try{const{data}=await sb.from('leaderboard').select('*');if(data&&data.length)list=data;}catch(e){}
-   if(!list.length)list=[{id:'me',name:this.state.user.name+' (Siz)',xp:this.state.user.xp,age_group:this.state.user.ageGroup}];
-   else if(!list.find(x=>x.id===this.state.activeId)){list.push({id:this.state.activeId,name:this.state.user.name+' (Siz)',xp:this.state.user.xp,age_group:this.state.user.ageGroup});list.sort((a,b)=>b.xp-a.xp);}
+   if(!list.length)list=[{id:'me',name:escapeHTML(this.state.user.name)+' (Siz)',xp:this.state.user.xp,age_group:this.state.user.ageGroup}];
+   else if(!list.find(x=>x.id===this.state.activeId)){list.push({id:this.state.activeId,name:escapeHTML(this.state.user.name)+' (Siz)',xp:this.state.user.xp,age_group:this.state.user.ageGroup});list.sort((a,b)=>b.xp-a.xp);}
    document.getElementById('s-lb').innerHTML=`
      <h2 style="margin-bottom:10px">🏆 Reyting</h2>
      <div class="grid">${list.slice(0,50).map((u,i)=>`<div class="lb ${u.id===this.state.activeId?'me':''}"><div><b>#${i+1}</b> · ${u.name} <span class="mu" style="font-size:.7rem">${u.age_group?ageById(u.age_group).label:''}</span></div><div class="tag">${u.xp} XP</div></div>`).join('')}</div>
