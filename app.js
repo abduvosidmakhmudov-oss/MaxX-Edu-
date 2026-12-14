@@ -645,7 +645,7 @@ const UI={
        <div class="pill">${g.idx+1}/${s.questions.length}</div>
      </div>
      <div class="bar" style="margin-bottom:10px"><i style="width:${pct}%"></i></div>
-     <div class="qb">${audio?`<button class="btn sm" onclick="UI.speak('${q.q.replace(/'/g,"\\'")}')">🔊 Tinglash</button>`:''}<div class="q">${audio?'🔊 Eshiting':q.q}</div></div>
+     <div class="qb">${audio?`<button class="btn sm" onclick="UI.speak('${q.q.replace(/'/g,"\\'")}')">🔊 Tinglash</button>`:''}<div class="q">${audio?'🔊 Eshiting':(q.q.includes('<img')?'<div class="mu" style="font-size:.78rem">Bu qaysi davlat bayrog‘i?</div>'+q.q:q.q)}</div></div>
      <div class="opts">${q.options.map((o,i)=>`<button class="opt" onclick="UI.ansMC(this,${i})">${o}</button>`).join('')}</div>`;
    g._qStart=Date.now();
  },
@@ -670,7 +670,7 @@ const UI={
      <div class="row" style="justify-content:space-between;margin-bottom:8px"><button class="btn sm gh" onclick="UI.renderAcademy('${g.ac.id}')">←</button><div class="pill">⚡ Lv ${g.lvl}</div><div class="pill">${g.idx+1}/${s.questions.length}</div></div>
      <div class="bar" style="margin-bottom:6px"><i style="width:${pct}%"></i></div>
      <div class="tb"><i id="st" style="width:100%"></i></div>
-     <div class="qb"><div class="q">${q.q}</div></div>
+    <div class="qb">${q.q.includes('<img')?'<div class="mu" style="font-size:.76rem">Bu qaysi davlat bayrog‘i?</div>':''}<div class="q">${q.q}</div></div>
      <div class="opts">${q.options.map((o,i)=>`<button class="opt" onclick="UI.ansSpeed(this,${i})">${o}</button>`).join('')}</div>`;
    this.startSpeed();g._qStart=Date.now();
  },
