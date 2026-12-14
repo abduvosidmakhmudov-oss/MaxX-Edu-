@@ -486,7 +486,7 @@ startDiagnostic(){
    const today=new Date().toISOString().slice(0,10);
    if(this.state.user.screenDate!==today){this.state.user.screenDate=today;this.state.user.screenSeconds=0;}
    if(ag.limit>0){
-     this.state.user.screenSeconds=(this.state.user.screenSeconds||0)+sec;
+     this.state.user.screenSeconds=(this.state.user.screenSeconds||0)+Math.max(0,Math.floor(sec));
      if(this.state.user.screenSeconds>=ag.limit*60){Game.toast('⏱ Ekran vaqti tugadi. Ota-ona bilan real o‘yinga o‘ting.');}
    }
    Store.save(this.state);
@@ -526,7 +526,7 @@ startDiagnostic(){
      <div class="card" style="margin-bottom:10px">
        <div class="row" style="justify-content:space-between">
          <div><b>📅 Haftalik challenge</b><p class="mu" style="font-size:.78rem">10 ta boss savol · +200 XP</p></div>
-         <button class="btn sm gh" onclick="UI.startWeekly()">Boshlash</button>
+         <button class="btn sm gh" ${s.user.weeklyDone===weeklyKey(new Date())?'disabled':''} onclick="UI.startWeekly()">${s.user.weeklyDone===weeklyKey(new Date())?'✅ Bajarildi':'Boshlash'}</button>
        </div>
      </div>
      <h3 style="margin:12px 0 8px">📚 Akademiyalar (${ag.label})</h3>
@@ -615,7 +615,7 @@ startDiagnostic(){
    else if(mech==='simulation'){session={mech:'sim',scenarios:shuffle(sk.content.scenarios||[]) };}
    else session={mech:'mc',questions:this.buildMC(sk,lvl,8)};
    this.currentGame={sk,ac,lvl,session,start:Date.now(),correct:0,wrong:0,idx:0};
-   this.renderGame();this.show('game');this.trackScreenTime(5);
+   this.renderGame();this.show('game');
  },
 
  renderGame(){
@@ -1058,7 +1058,7 @@ startDiagnostic(){
 
 /* ================= DAILY / WEEKLY ================= */
 function dailyChallenge(){
- const s=UI.state;const today=new Date().toISOString().slice(0,10);
+ const s=UI.state,ageLimit=ageById(s.user.ageGroup);if(ageLimit.limit>0&&(s.user.screenSeconds||0)>=ageLimit.limit*60){Game.toast('Bugungi ekran vaqti tugadi.');return;}const today=new Date().toISOString().slice(0,10);
  if(s.user.dailyDone===today){Game.toast('Bugun bajarildi ✅');return;}
  const ag=ageById(s.user.ageGroup);
  const pool=[];ACADEMIES.forEach(a=>a.skills.forEach(sk=>{if(sk.ages.includes(ag.id)&&['mc','speed','audio','puzzle'].includes(sk.mech)&&!sk.content?.gen&&Array.isArray(sk.content?.[1])&&sk.content[1].length>=5)pool.push({a,sk});}));
@@ -1077,7 +1077,7 @@ function weeklyKey(date){
  return d.getUTCFullYear()+'-W'+String(week).padStart(2,'0');
 }
 UI.startWeekly=function(){
- const s=this.state,key=weeklyKey(new Date());
+ const s=this.state,ageLimit=ageById(s.user.ageGroup);if(ageLimit.limit>0&&(s.user.screenSeconds||0)>=ageLimit.limit*60){Game.toast('Bugungi ekran vaqti tugadi.');return;}const key=weeklyKey(new Date());
  if(s.user.weeklyDone===key){Game.toast('Bu haftalik topshiriq bajarilgan.');return;}
  const age=ageById(s.user.ageGroup).id,items=[];
  ACADEMIES.forEach(a=>a.skills.forEach(sk=>{
@@ -1098,6 +1098,9 @@ UI.startWeekly=function(){
 /* ================= BOOT ================= */
 (async function boot(){
  let s=Store.load();
+ let screenTimeLastTick=Date.now();
+ setInterval(()=>{const now=Date.now(),elapsed=Math.floor((now-screenTimeLastTick)/1000);screenTimeLastTick=now;const active=document.querySelector('.screen.on');if(document.visibilityState==='visible'&&active&&active.id!=='s-onb'&&elapsed>0&&elapsed<=30)UI.trackScreenTime(elapsed);},10000);
+ document.addEventListener('visibilitychange',()=>{screenTimeLastTick=Date.now();});
  const tg=window.Telegram?.WebApp;
  try{if(tg){tg.ready();tg.expand();if(tg.setHeaderColor)tg.setHeaderColor('#0b1020');}}catch(e){}
  const tgUser=tg?.initDataUnsafe?.user;
