@@ -1120,9 +1120,35 @@ UI.startWeekly=function(){
  document.addEventListener('visibilitychange',()=>{screenTimeLastTick=Date.now();});
  const tg=window.Telegram?.WebApp;
  try{if(tg){tg.ready();tg.expand();if(tg.setHeaderColor)tg.setHeaderColor('#0b1020');}}catch(e){}
- const tgUser=tg?.initDataUnsafe?.user;
- const pid=tgUser?.id?('tg_'+tgUser.id):getDeviceId();
- const tgName=tgUser?.first_name||null;
+ let pid, tgName;
+const initData = tg?.initData;
+if (initData) {
+  try {
+    const res = await fetch(
+      `${SUPABASE_URL}/functions/v1/verify-telegram`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_ANON,
+          "Authorization": `Bearer ${SUPABASE_ANON}`
+        },
+        body: JSON.stringify({ initData })
+      }
+    );
+    if (!res.ok) throw new Error("verify failed: " + res.status);
+    const data = await res.json();
+    pid = data.userId;
+    tgName = data.name;
+  } catch (e) {
+    console.warn("Telegram verify failed, fallback", e);
+    pid = getDeviceId();
+    tgName = null;
+  }
+} else {
+  pid = getDeviceId();
+  tgName = null;
+}
  if(!s||s.activeId!==pid){s=defaultState(pid);if(tgName)s.user.name=tgName;s.user.parentId=pid;}
  if(tgName&&(!s.user.name||s.user.name==="O'quvchi"))s.user.name=tgName;
 
