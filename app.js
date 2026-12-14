@@ -81,8 +81,8 @@ const ACADEMIES=[
    3:[['taraqqiyot','development'],["mas'uliyat",'responsibility'],['bilim','knowledge'],['tajriba','experience'],['muvaffaqiyat','success']]
  }},
  {id:'eng.spelling',name:'Imlo',desc:"To'g'ri yozish",ages:['6-8','9-12'],levels:2,prereq:['eng.vocab'],mech:'typing',content:{
-   1:[['apple','olma'],['book','kitob'],['water','suv'],['sun','quyosh'],['cat','mushuk']],
-   2:[['school','maktab'],['friend',"do'st"],['city','shahar'],['house','uy'],['good','yaxshi']]
+   1:[['olma','apple'],['kitob','book'],['suv','water'],['quyosh','sun'],['mushuk','cat']],
+   2:[['maktab','school'],["do'st",'friend'],['shahar','city'],['uy','house'],['yaxshi','good']]
  }},
  {id:'eng.sentences',name:'Gaplar',desc:'Gap tuzish',ages:['9-12','13-17','18-25'],levels:2,prereq:['eng.vocab'],mech:'sequence',content:{
    1:[["I","like","apples"],["She","is","a","teacher"],["We","go","to","school"],["He","has","a","cat"]],
@@ -437,7 +437,7 @@ startDiagnostic(){
   const age=this.state.user.ageGroup;
   const pool=[];
   ACADEMIES.forEach(a=>a.skills.forEach(sk=>{
-    if(sk.ages.includes(age) && sk.content && sk.content[1] && !sk.content.gen && sk.mech!=='card' && sk.mech!=='speaking' && sk.mech!=='dragdrop' && sk.mech!=='map'){
+    if(sk.ages.includes(age) && sk.content && Array.isArray(sk.content[1]) && ['mc','puzzle'].includes(sk.mech)){
       pool.push(sk);
     }
   }));
@@ -448,9 +448,9 @@ startDiagnostic(){
     const pairs=sk.content[1];
     if(!pairs||!pairs.length) return;
     const [q,a]=pairs[Math.floor(Math.random()*pairs.length)];
-    const opts=shuffle([...new Set([a,...pairs.map(x=>x[1])])]).slice(0,4);
-    while(opts.length<4) opts.push(String(Math.floor(Math.random()*30)+1));
-    qs.push({q,a,options:shuffle([a,...opts.slice(0,3)]),skillId:sk.id});
+    const distractors=shuffle([...new Set(pairs.map(x=>String(x[1])))].filter(x=>x!==String(a))).slice(0,3);
+    while(distractors.length<3){const fallback=`Variant ${distractors.length+1}`;if(fallback!==String(a)&&!distractors.includes(fallback))distractors.push(fallback);}
+    qs.push({q:String(q),a:String(a),options:shuffle([String(a),...distractors]),skillId:sk.id});
   });
   this.session={idx:0,qs,correct:0};
   this.renderDiagQ(); this.show('diag');
@@ -907,8 +907,7 @@ startDiagnostic(){
 
  /* -------- PARENT PANEL -------- */
  async renderParent(){
-   const pin=prompt('Ota-ona paneli PIN (1234):');
-   if(pin!==this.state.user.pin){Game.toast('PIN noto‘g‘ri');return;}
+   Game.toast('Ota-ona paneli vaqtincha yopiq: alohida ota-ona autentifikatsiyasi hali serverda sozlanmagan.');return;
    const s=this.state;const kids=s.children||[];
    const skills=Object.entries(s.skills).map(([id,st])=>({id,m:Math.round((st.mastery||0)*100),lv:st.levelsDone?.length||0})).sort((a,b)=>a.m-b.m);
    document.getElementById('s-parent').innerHTML=`
@@ -983,7 +982,7 @@ startDiagnostic(){
 
  /* -------- ADMIN -------- */
  async renderAdmin(){
-   const pin=prompt('Admin PIN (1234):');if(pin!==this.state.user.pin){Game.toast('PIN noto‘g‘ri');return;}
+   Game.toast('Admin panel xavfsiz server autentifikatsiyasi sozlanmaguncha yopiq.');return;
    const allSkills=[];ACADEMIES.forEach(a=>a.skills.forEach(sk=>allSkills.push(sk)));
    document.getElementById('s-admin').innerHTML=`
      <button class="btn sm gh" onclick="UI.renderProfile()">← Orqaga</button>
