@@ -311,6 +311,24 @@ const Adaptive={
 };
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 
+// Build multiple-choice options with normalized uniqueness (case/space/Unicode safe).
+function normalizeOption(value){
+ return String(value??'').normalize('NFKC').trim().replace(/\\s+/g,' ').toLocaleLowerCase();
+}
+function makeMCOptions(answer,candidates,count=4){
+ const correct=String(answer??'').trim();
+ if(!correct)return [];
+ const seen=new Set([normalizeOption(correct)]),wrong=[];
+ for(const candidate of shuffle(candidates.map(v=>String(v??'').trim()))){
+   const key=normalizeOption(candidate);
+   if(!key||seen.has(key))continue;
+   seen.add(key);wrong.push(String(candidate).trim());
+   if(wrong.length>=count-1)break;
+ }
+ if(wrong.length<count-1)return [];
+ return shuffle([correct,...wrong]);
+}
+
 /* ================= SOUND ================= */
 const Sound={
  ctx:null,
@@ -449,9 +467,8 @@ startDiagnostic(){
     const pairs=sk.content[1];
     if(!pairs||!pairs.length) return;
     const [q,a]=pairs[Math.floor(Math.random()*pairs.length)];
-    const distractors=shuffle([...new Set(pairs.map(x=>String(x[1])))].filter(x=>x!==String(a))).slice(0,3);
-    while(distractors.length<3){const fallback=`Variant ${distractors.length+1}`;if(fallback!==String(a)&&!distractors.includes(fallback))distractors.push(fallback);}
-    qs.push({q:String(q),a:String(a),options:shuffle([String(a),...distractors]),skillId:sk.id});
+    const options=makeMCOptions(a,pairs.map(x=>x[1]),4);
+    if(options.length===4)qs.push({q:String(q),a:String(a),options,skillId:sk.id});
   });
   this.session={idx:0,qs,correct:0};
   this.renderDiagQ(); this.show('diag');
@@ -465,7 +482,7 @@ startDiagnostic(){
      <div class="opts">${q.options.map((o,i)=>`<button class="opt" onclick="UI.diagAns(this,${i})">${o}</button>`).join('')}</div>`;
  },
  diagAns(btn,idx){
-   const s=this.session;const q=s.qs[s.idx];const ok=q.options[idx]===q.a;
+   const s=this.session;const q=s.qs[s.idx];const ok=normalizeOption(q.options[idx])===normalizeOption(q.a);
    document.querySelectorAll('.opt').forEach(b=>b.disabled=true);
    if(ok){btn.classList.add('ok');s.correct++;Sound.ok();}else{btn.classList.add('bad');document.querySelectorAll('.opt').forEach(b=>{if(b.textContent===q.a)b.classList.add('ok');});Sound.bad();}
    setTimeout(()=>{s.idx++;this.renderDiagQ();},ok?400:850);
@@ -589,7 +606,7 @@ startDiagnostic(){
    const rest=shuffle(pairs.filter(p=>!picked.includes(p)));
    while(picked.length<count&&rest.length)picked.push(rest.shift());
    picked=picked.slice(0,count);
-   return picked.map(([q,a])=>{const dist=shuffle([...new Set(pairs.map(x=>String(x[1])))].filter(x=>x!==String(a))).slice(0,3);while(dist.length<3){const r=String(Math.floor(Math.random()*80)+1);if(r!==String(a)&&!dist.includes(r))dist.push(r);}return{q,a:String(a),options:shuffle([String(a),...dist])};});
+   return picked.map(([q,a])=>{const options=makeMCOptions(a,pairs.map(x=>x[1]),4);return options.length===4?{q:String(q),a:String(a),options}:null;}).filter(Boolean);
  },
 
  startSkill(skillId){
@@ -666,7 +683,7 @@ startDiagnostic(){
  ansMC(btn,idx){
    const g=this.currentGame;const q=g.session.questions[g.idx];const ms=Date.now()-(g._qStart||Date.now());
    document.querySelectorAll('.opt').forEach(b=>b.disabled=true);
-   const ok=q.options[idx]===q.a;
+   const ok=normalizeOption(q.options[idx])===normalizeOption(q.a);
    if(ok){btn.classList.add('ok');g.correct++;Game.addXP(this.state,10);Game.haptic();Sound.ok();}
    else{btn.classList.add('bad');g.wrong++;document.querySelectorAll('.opt').forEach(b=>{if(b.textContent===q.a)b.classList.add('ok');});Game.haptic('heavy');Sound.bad();Game.toast('To‘g‘ri: '+q.a);}
    Adaptive.record(this.state,g.sk.id,q.q,ok,ms);Game.touchStreak(this.state);
@@ -692,7 +709,7 @@ startDiagnostic(){
    clearInterval(this._ti);
    const g=this.currentGame;const q=g.session.questions[g.idx];const ms=Date.now()-(g._qStart||Date.now());
    document.querySelectorAll('.opt').forEach(b=>b.disabled=true);
-   const ok=q.options[idx]===q.a;
+   const ok=normalizeOption(q.options[idx])===normalizeOption(q.a);
    if(ok){btn.classList.add('ok');g.correct++;Game.addXP(this.state,12);Sound.ok();}else{btn.classList.add('bad');g.wrong++;document.querySelectorAll('.opt').forEach(b=>{if(b.textContent===q.a)b.classList.add('ok');});Sound.bad();}
    Adaptive.record(this.state,g.sk.id,q.q,ok,ms);Game.touchStreak(this.state);Store.save(this.state);Sync.syncSkill(this.state,g.sk.id);
    setTimeout(()=>{g.idx++;this.renderSpeed();},ok?350:800);
@@ -798,7 +815,7 @@ startDiagnostic(){
  ansPuzzle(btn,idx){
    const g=this.currentGame;const q=g.session.questions[g.idx];const ms=Date.now()-(g._qStart||Date.now());
    document.querySelectorAll('.opt').forEach(b=>b.disabled=true);
-   const ok=q.options[idx]===q.a;
+   const ok=normalizeOption(q.options[idx])===normalizeOption(q.a);
    if(ok){btn.classList.add('ok');g.correct++;Game.addXP(this.state,12);Sound.ok();}else{btn.classList.add('bad');g.wrong++;document.querySelectorAll('.opt').forEach(b=>{if(b.textContent===q.a)b.classList.add('ok');});Sound.bad();}
    Adaptive.record(this.state,g.sk.id,q.q,ok,ms);Game.touchStreak(this.state);Store.save(this.state);
    setTimeout(()=>{g.idx++;this.renderPuzzle();},ok?450:1000);
@@ -1084,8 +1101,8 @@ UI.startWeekly=function(){
    if(!sk.ages.includes(age)||!['mc','speed','audio','puzzle'].includes(sk.mech)||!Array.isArray(sk.content?.[1]))return;
    const pairs=this.getPairs(sk,1);
    pairs.forEach(([q,answer])=>{
-     const distractors=shuffle([...new Set(pairs.map(p=>String(p[1])))].filter(x=>x!==String(answer))).slice(0,3);
-     if(distractors.length===3)items.push({q:String(q),a:String(answer),options:shuffle([String(answer),...distractors])});
+     const options=makeMCOptions(answer,pairs.map(p=>p[1]),4);
+     if(options.length===4)items.push({q:String(q),a:String(answer),options});
    });
  }));
  const questions=shuffle(items).slice(0,10);
