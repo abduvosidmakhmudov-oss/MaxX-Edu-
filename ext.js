@@ -181,7 +181,6 @@ UI.startSkill = function(skillId){
   this.currentGame = { sk, ac: this.findAcademy(sk.id), lvl, session, start: Date.now(), correct:0, wrong:0, idx:0 };
   this.renderGame();
   this.show('game');
-  this.trackScreenTime(5);
 };
 UI.findAcademy = function(skillId){
   for(const a of ACADEMIES) for(const sk of a.skills) if(sk.id === skillId) return a;
