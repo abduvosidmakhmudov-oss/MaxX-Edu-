@@ -2,62 +2,81 @@
 <html lang="uz">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>MaxX Edu — Global Learning Ecosystem</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root{
-  --bg:#0b1020; --bg2:#121a33; --card:#16213e; --card2:#1c2a4a;
+  --bg:#0b1020; --card:#16213e; --card2:#1c2a4a; --line:#263659;
   --accent:#00d4ff; --accent2:#7b2ff7; --good:#22c55e; --bad:#ef4444;
   --warn:#f59e0b; --text:#e8ecf7; --muted:#8a96b8;
 }
-*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
-body{background:radial-gradient(1200px 600px at 20% -10%,#1a2a55,#0b1020);color:var(--text);min-height:100vh;padding:16px}
-.app{max-width:1080px;margin:0 auto}
-header.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;flex-wrap:wrap;gap:10px}
-.logo{font-size:1.6rem;font-weight:800;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-.hud{display:flex;gap:8px;flex-wrap:wrap}
-.pill{background:var(--card);padding:8px 14px;border-radius:999px;font-weight:600;font-size:.9rem;border:1px solid #24345e}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:radial-gradient(1000px 500px at 20% -10%,#1a2a55,#0b1020);color:var(--text);min-height:100vh;padding:14px;padding-bottom:80px}
+.app{max-width:1000px;margin:0 auto}
+header.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:8px;flex-wrap:wrap}
+.logo{font-size:1.45rem;font-weight:800;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hud{display:flex;gap:6px;flex-wrap:wrap}
+.pill{background:var(--card);padding:6px 11px;border-radius:999px;font-weight:600;font-size:.82rem;border:1px solid var(--line)}
 .pill b{color:var(--accent)}
-.btn{background:linear-gradient(90deg,var(--accent),var(--accent2));border:none;color:#fff;padding:12px 22px;border-radius:12px;font-weight:700;cursor:pointer;font-size:1rem;transition:.2s}
-.btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,212,255,.3)}
-.btn.ghost{background:var(--card);border:1px solid #2a3a66}
-.btn.sm{padding:8px 14px;font-size:.85rem}
-.card{background:var(--card);border-radius:16px;padding:20px;border:1px solid #22305a}
-.grid{display:grid;gap:16px}
-.g3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
-.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
-.academy{cursor:pointer;transition:.25s;position:relative;overflow:hidden}
-.academy:hover{transform:translateY(-4px);border-color:var(--accent);box-shadow:0 10px 30px rgba(0,212,255,.2)}
-.academy .icon{font-size:2.6rem;margin-bottom:8px}
-.academy h3{margin-bottom:6px}
-.academy p{color:var(--muted);font-size:.9rem}
-.bar{height:10px;background:#0e1730;border-radius:99px;overflow:hidden;margin-top:12px}
-.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0%;transition:.4s}
-.skill{padding:14px;border-radius:12px;background:var(--card2);border:1px solid #263659;cursor:pointer;transition:.2s;display:flex;justify-content:space-between;align-items:center;gap:10px}
-.skill:hover{border-color:var(--accent)}
-.skill.locked{opacity:.5;cursor:not-allowed}
-.skill .meta{font-size:.8rem;color:var(--muted)}
-.tag{display:inline-block;background:#0e1730;padding:3px 10px;border-radius:99px;font-size:.75rem;color:var(--accent)}
-.qbox{background:var(--card);border-radius:16px;padding:26px;text-align:center;margin-bottom:16px}
-.qbox .q{font-size:1.5rem;font-weight:700;margin:10px 0}
-.options{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn{background:linear-gradient(90deg,var(--accent),var(--accent2));border:none;color:#fff;padding:11px 18px;border-radius:12px;font-weight:700;cursor:pointer;font-size:.95rem;transition:.2s}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:var(--card);border:1px solid var(--line);color:var(--text)}
+.btn.sm{padding:7px 12px;font-size:.8rem}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.card{background:var(--card);border-radius:16px;padding:16px;border:1px solid var(--line)}
+.grid{display:grid;gap:12px}
+.g3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.academy{cursor:pointer;transition:.2s}
+.academy:hover,.academy:active{border-color:var(--accent);transform:translateY(-2px)}
+.academy .icon{font-size:2.4rem;margin-bottom:6px}
+.academy h3{margin-bottom:4px;font-size:1.05rem}
+.academy p{color:var(--muted);font-size:.82rem}
+.bar{height:9px;background:#0e1730;border-radius:99px;overflow:hidden;margin-top:10px}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0%;transition:.35s}
+.skill{padding:13px;border-radius:12px;background:var(--card2);border:1px solid var(--line);cursor:pointer;transition:.15s;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.skill:active{border-color:var(--accent)}
+.skill.locked{opacity:.45;cursor:not-allowed}
+.skill .meta{font-size:.78rem;color:var(--muted)}
+.tag{display:inline-block;background:#0e1730;padding:3px 9px;border-radius:99px;font-size:.72rem;color:var(--accent)}
+.qbox{background:var(--card);border-radius:16px;padding:22px;text-align:center;margin-bottom:14px;border:1px solid var(--line)}
+.qbox .q{font-size:1.45rem;font-weight:700;margin:8px 0}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media(max-width:560px){.options{grid-template-columns:1fr}}
-.opt{background:var(--card2);border:2px solid #263659;color:var(--text);padding:16px;border-radius:12px;cursor:pointer;font-size:1.05rem;transition:.15s;text-align:left}
-.opt:hover{border-color:var(--accent)}
+.opt{background:var(--card2);border:2px solid var(--line);color:var(--text);padding:14px;border-radius:12px;cursor:pointer;font-size:1rem;text-align:left;transition:.15s}
 .opt.correct{background:#123a24;border-color:var(--good)}
 .opt.wrong{background:#3a1414;border-color:var(--bad)}
 .opt:disabled{cursor:not-allowed}
 .center{text-align:center}
 .muted{color:var(--muted)}
-.big{font-size:2.2rem;font-weight:800;color:var(--accent)}
-.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
-.ach{display:flex;gap:10px;align-items:center;padding:10px;background:var(--card2);border-radius:10px}
-.streak-fire{color:var(--warn)}
-.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--card2);border:1px solid var(--accent);padding:12px 22px;border-radius:12px;z-index:99;animation:pop .3s}
-@keyframes pop{from{opacity:0;transform:translateX(-50%) translateY(20px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+.big{font-size:2rem;font-weight:800;color:var(--accent)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input.text{background:var(--card2);border:2px solid var(--line);color:var(--text);padding:13px;border-radius:12px;font-size:1.05rem;width:100%;outline:none}
+input.text:focus{border-color:var(--accent)}
+.timerbar{height:8px;background:#0e1730;border-radius:99px;overflow:hidden;margin-bottom:12px}
+.timerbar>i{display:block;height:100%;background:var(--warn);width:100%;transition:width .1s linear}
+.match-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mcard{background:var(--card2);border:2px solid var(--line);border-radius:12px;min-height:68px;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;cursor:pointer;font-size:.95rem;font-weight:600;transition:.15s}
+.mcard.sel{border-color:var(--accent);background:#12304a}
+.mcard.ok{background:#123a24;border-color:var(--good);opacity:.65;pointer-events:none}
+.mcard.bad{background:#3a1414;border-color:var(--bad)}
+.mcard.hidden-card{background:#0e1730;color:transparent;font-size:1.5rem}
+.mcard.hidden-card.flipped{background:var(--card2);color:var(--text)}
+.seq-item{background:var(--card2);border:2px solid var(--line);padding:12px;border-radius:12px;cursor:pointer;text-align:center;font-weight:600}
+.seq-item.picked{border-color:var(--accent);background:#12304a}
+.nav-bottom{position:fixed;bottom:0;left:0;right:0;background:rgba(11,16,32,.95);backdrop-filter:blur(8px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 4px;z-index:50}
+.nav-btn{background:none;border:none;color:var(--muted);font-size:.75rem;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;padding:4px 10px;border-radius:10px}
+.nav-btn.active{color:var(--accent)}
+.nav-btn span.ic{font-size:1.25rem}
+.ach{display:flex;gap:10px;align-items:center;padding:10px;background:var(--card2);border-radius:10px;border:1px solid var(--line)}
+.toast{position:fixed;bottom:78px;left:50%;transform:translateX(-50%);background:var(--card2);border:1px solid var(--accent);padding:10px 18px;border-radius:12px;z-index:99;font-size:.9rem;animation:pop .25s}
+@keyframes pop{from{opacity:0;transform:translateX(-50%) translateY(14px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
 .screen{display:none}
-.screen.active{display:block}
+.screen.active{display:block;animation:fade .2s}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.lb-row{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--card2);border-radius:10px;border:1px solid var(--line)}
+.lb-row.me{border-color:var(--accent)}
 </style>
 </head>
 <body>
@@ -66,252 +85,431 @@ header.top{display:flex;justify-content:space-between;align-items:center;margin-
     <div class="logo">MaxX Edu</div>
     <div class="hud" id="hud"></div>
   </header>
+
   <div id="screen-onboarding" class="screen"></div>
+  <div id="screen-diagnostic" class="screen"></div>
   <div id="screen-dashboard" class="screen"></div>
   <div id="screen-academy" class="screen"></div>
   <div id="screen-game" class="screen"></div>
   <div id="screen-result" class="screen"></div>
   <div id="screen-profile" class="screen"></div>
+  <div id="screen-leaderboard" class="screen"></div>
 </div>
 
+<nav class="nav-bottom" id="bottomNav" style="display:none">
+  <button class="nav-btn" data-nav="dashboard" onclick="UI.renderDashboard()"><span class="ic">🏠</span>Bosh</button>
+  <button class="nav-btn" data-nav="academy" onclick="UI.openCurrentAcademy()"><span class="ic">📚</span>O'rganish</button>
+  <button class="nav-btn" data-nav="leaderboard" onclick="UI.renderLeaderboard()"><span class="ic">🏆</span>Reyting</button>
+  <button class="nav-btn" data-nav="profile" onclick="UI.renderProfile()"><span class="ic">👤</span>Profil</button>
+</nav>
+
 <script>
+/* ========== 1. STORAGE ========== */
 const Store = {
-  key: 'maxx_edu_v2',
-  load(){ try{ return JSON.parse(localStorage.getItem(this.key)) || null; }catch(e){ return null; } },
-  save(s){ localStorage.setItem(this.key, JSON.stringify(s)); }
+  key: 'maxx_edu_v3',
+  load(){ try{ return JSON.parse(localStorage.getItem(this.key))||null; }catch(e){ return null; } },
+  save(s){ try{ localStorage.setItem(this.key, JSON.stringify(s)); }catch(e){} }
 };
 
 function defaultState(){
   return {
-    user: { name:"O'quvchi", ageGroup:null, xp:0, streak:0, lastDay:null, achievements:[] },
-    skills: {},
-    daily: { date:null, done:false },
-    stats: { totalCorrect:0, totalWrong:0, sessions:0 }
+    user:{ name:"O'quvchi", ageGroup:null, xp:0, streak:0, lastDay:null, achievements:[], dailyDone:null, weeklyDone:null },
+    skills:{},
+    diagnosticsDone:false,
+    stats:{ totalCorrect:0, totalWrong:0, sessions:0, playedMs:0 },
+    leaderboard:[
+      {name:"Aziz",xp:420},{name:"Malika",xp:310},{name:"Jasur",xp:250},{name:"Dilnoza",xp:180}
+    ]
   };
 }
 
+/* ========== 2. DATA: 4 ACADEMY, 12+ SKILL ========== */
 const ACADEMIES = [
   { id:'geography', name:'Geografiya', icon:'🌍', desc:'Davlatlar, poytaxtlar, bayroqlar',
     skills:[
-      { id:'geo.capitals', name:'Davlat poytaxtlari', desc:'Poytaxtlarni o\'yin orqali yodlash', levels:3,
-        items:{
+      { id:'geo.capitals', name:'Davlat poytaxtlari', desc:"Poytaxtlarni o'yin orqali yodlash", levels:3, prereq:[],
+        data:{
           1:[['Fransiya','Parij'],['Italiya','Rim'],['Ispaniya','Madrid'],['Germaniya','Berlin'],['Rossiya','Moskva']],
           2:[['Turkiya','Anqara'],['Xitoy','Pekin'],['Hindiston','Nyu-Dehli'],['Yaponiya','Tokio'],['Misr','Qohira']],
-          3:[['Avstraliya','Kanberra'],['Kanada','Ottava'],['Braziliya','Braziliya'],['Shveytsariya','Bern'],['Qozog\'iston','Astana']]
+          3:[['Avstraliya','Kanberra'],['Kanada','Ottava'],['Braziliya','Braziliya'],['Shveytsariya','Bern'],["Qozog'iston",'Astana']]
         }},
-      { id:'geo.flags', name:'Davlat bayroqlari', desc:'Bayroqlarni tanish', levels:3,
-        items:{
+      { id:'geo.flags', name:'Davlat bayroqlari', desc:'Bayroqlarni tanish', levels:3, prereq:[],
+        data:{
           1:[['🇫🇷','Fransiya'],['🇮🇹','Italiya'],['🇪🇸','Ispaniya'],['🇩🇪','Germaniya'],['🇯🇵','Yaponiya']],
           2:[['🇹🇷','Turkiya'],['🇨🇳','Xitoy'],['🇮🇳','Hindiston'],['🇪🇬','Misr'],['🇧🇷','Braziliya']],
           3:[['🇦🇺','Avstraliya'],['🇨🇦','Kanada'],['🇰🇷','Koreya'],['🇲🇽','Meksika'],['🇿🇦','Janubiy Afrika']]
         }},
-      { id:'geo.countries', name:'Davlat nomlari', desc:'Davlatlarni inglizcha nomi', levels:2,
-        items:{
+      { id:'geo.countries', name:'Davlat nomlari (EN)', desc:'Davlatlarni inglizcha nomi', levels:2, prereq:[],
+        data:{
           1:[['Fransiya','France'],['Italiya','Italy'],['Ispaniya','Spain'],['Germaniya','Germany'],['Rossiya','Russia']],
           2:[['Turkiya','Turkey'],['Xitoy','China'],['Hindiston','India'],['Yaponiya','Japan'],['Misr','Egypt']]
+        }},
+      { id:'geo.continents', name:"Qit'alar", desc:"Qit'alarni bilish", levels:2, prereq:['geo.countries'],
+        data:{
+          1:[["Osiyo qit'asida eng katta davlat?","Xitoy"],["Afrika qit'asida eng katta davlat?","Jazoir"],["Yevropa qit'asida eng katta davlat?","Rossiya"],["Amerika qit'asida eng katta davlat?","Kanada"],["Okeaniyadagi eng katta davlat?","Avstraliya"]],
+          2:[["Eng ko'p aholili qit'a?","Osiyo"],["Eng sovuq qit'a?","Antarktida"],["Eng kichik qit'a?","Avstraliya"],["Nil daryosi qaysi qit'ada?","Afrika"],["Amazonka qaysi qit'ada?","Janubiy Amerika"]]
         }}
     ]},
-  { id:'math', name:'Matematika', icon:'➗', desc:'Karra, mental arifmetika',
+  { id:'math', name:'Matematika', icon:'➗', desc:"Karra, mental arifmetika, kasrlar",
     skills:[
-      { id:'math.tables', name:'Karra jadvali', desc:'Ko\'paytirishni tez yodlash', levels:3,
+      { id:'math.tables', name:'Karra jadvali', desc:"Ko'paytirishni tez yodlash", levels:3, prereq:[], mechanic:'speed',
         gen:(lvl)=>{
-          const ranges = {1:[2,5],2:[6,9],3:[10,15]};
-          const [a,b] = ranges[lvl]||ranges[3];
+          const r={1:[2,5],2:[6,9],3:[10,15]}[lvl]||[10,15];
           const out=[];
-          for(let i=0;i<6;i++){
-            const x = a + Math.floor(Math.random()*(b-a+1));
-            const y = 2 + Math.floor(Math.random()*8);
+          for(let i=0;i<8;i++){
+            const x=r[0]+Math.floor(Math.random()*(r[1]-r[0]+1));
+            const y=2+Math.floor(Math.random()*8);
             out.push([`${x} × ${y}`, String(x*y)]);
           }
           return out;
         }},
-      { id:'math.addsub', name:'Qo\'shish va ayirish', desc:'Tez hisoblash', levels:3,
+      { id:'math.addsub', name:"Qo'shish va ayirish", desc:'Tez hisoblash', levels:3, prereq:[],
         gen:(lvl)=>{
-          const max = lvl===1?20:lvl===2?100:1000;
+          const max=lvl===1?20:lvl===2?100:1000;
           const out=[];
-          for(let i=0;i<6;i++){
-            const x = Math.floor(Math.random()*max);
-            const y = Math.floor(Math.random()*max);
+          for(let i=0;i<8;i++){
+            const x=Math.floor(Math.random()*max), y=Math.floor(Math.random()*max);
             if(Math.random()<.5) out.push([`${x} + ${y}`, String(x+y)]);
             else { const [p,q]=x>y?[x,y]:[y,x]; out.push([`${p} − ${q}`, String(p-q)]); }
           }
           return out;
         }},
-      { id:'math.mental', name:'Mental arifmetika', desc:'Tez aqliy hisob', levels:2,
+      { id:'math.mental', name:'Mental arifmetika', desc:'Tez aqliy hisob', levels:2, prereq:['math.addsub'],
         gen:(lvl)=>{
-          const out=[]; const max=lvl===1?10:50;
-          for(let i=0;i<6;i++){
-            const x=Math.floor(Math.random()*max)+1;
-            const y=Math.floor(Math.random()*max)+1;
+          const max=lvl===1?10:40; const out=[];
+          for(let i=0;i<8;i++){
+            const x=Math.floor(Math.random()*max)+1, y=Math.floor(Math.random()*max)+1;
             out.push([`${x} × ${y}`, String(x*y)]);
           }
           return out;
+        }},
+      { id:'math.fractions', name:'Kasrlar va foizlar', desc:'Kasr va foiz hisoblash', levels:2, prereq:['math.tables'],
+        data:{
+          1:[["1/2 = ?%","50%"],["1/4 = ?%","25%"],["3/4 = ?%","75%"],["1/5 = ?%","20%"],["1/10 = ?%","10%"]],
+          2:[["20% of 50 = ?","10"],["10% of 80 = ?","8"],["25% of 40 = ?","10"],["50% of 120 = ?","60"],["5% of 200 = ?","10"]]
         }}
     ]},
-  { id:'english', name:'Ingliz tili', icon:'🗣️', desc:'Lug\'at, tarjima, imlo',
+  { id:'english', name:'Ingliz tili', icon:'🗣️', desc:"Lug'at, tarjima, imlo, gaplar",
     skills:[
-      { id:'eng.vocab', name:'Lug\'at', desc:'So\'zlarni o\'rganish', levels:3,
-        items:{
+      { id:'eng.vocab', name:"Lug'at", desc:"So'zlarni o'rganish", levels:3, prereq:[],
+        data:{
           1:[['olma','apple'],['kitob','book'],['mushuk','cat'],['suv','water'],['quyosh','sun']],
-          2:[['maktab','school'],['do\'st','friend'],['shahar','city'],['yaxshi','good'],['uy','house']],
-          3:[['taraqqiyot','development'],['mas\'uliyat','responsibility'],['bilim','knowledge'],['tajriba','experience'],['muvaffaqiyat','success']]
+          2:[['maktab','school'],["do'st",'friend'],['shahar','city'],['yaxshi','good'],['uy','house']],
+          3:[['taraqqiyot','development'],["mas'uliyat",'responsibility'],['bilim','knowledge'],['tajriba','experience'],['muvaffaqiyat','success']]
         }},
-      { id:'eng.translate', name:'Tarjima', desc:'UZ → EN tarjima', levels:2,
-        items:{
+      { id:'eng.translate', name:'Tarjima', desc:'UZ → EN tarjima', levels:2, prereq:[],
+        data:{
           1:[['Olma','apple'],['Kitob','book'],['Mushuk','cat'],['Suv','water'],['Quyosh','sun']],
-          2:[['Maktab','school'],['Do\'st','friend'],['Shahar','city'],['Yaxshi','good'],['Uy','house']]
+          2:[['Maktab','school'],["Do'st",'friend'],['Shahar','city'],['Yaxshi','good'],['Uy','house']]
         }},
-      { id:'eng.spelling', name:'Imlo', desc:'To\'g\'ri yozish', levels:2,
-        items:{
-          1:[['aple','apple'],['bok','book'],['woter','water'],['sune','sun'],['kat','cat']],
-          2:[['skool','school'],['frend','friend'],['siti','city'],['gud','good'],['hous','house']]
+      { id:'eng.spelling', name:'Imlo', desc:"To'g'ri yozish", levels:2, prereq:['eng.vocab'], mechanic:'typing',
+        data:{
+          1:[['apple','olma'],['book','kitob'],['water','suv'],['sun','quyosh'],['cat','mushuk']],
+          2:[['school','maktab'],['friend',"do'st"],['city','shahar'],['house','uy'],['good','yaxshi']]
+        }},
+      { id:'eng.sentences', name:'Oddiy gaplar', desc:'Gap tuzish', levels:2, prereq:['eng.translate'], mechanic:'sequence',
+        data:{
+          1:[["I","like","apples"],["She","is","a","teacher"],["We","go","to","school"],["He","has","a","cat"],["They","play","football"]],
+          2:[["I","want","to","learn","English"],["My","friend","lives","in","London"],["The","cat","is","on","the","table"],["We","are","happy","today"],["She","reads","a","book","every","day"]]
+        }}
+    ]},
+  { id:'memory', name:'Xotira va Mantiq', icon:'🧠', desc:'Xotira, diqqat, ketma-ketlik',
+    skills:[
+      { id:'mem.cards', name:'Memory Cards', desc:"Kartalarni eslab qolish", levels:2, prereq:[], mechanic:'memory',
+        data:{
+          1:[['🍎','apple'],['📘','book'],['🐱','cat'],['💧','water'],['☀️','sun'],['🏫','school']],
+          2:[['🌍','world'],['🚀','rocket'],['🎸','guitar'],['🐬','dolphin'],['🍕','pizza'],['⚽','football'],['🎨','art'],['🎵','music']]
+        }},
+      { id:'mem.match', name:'Juftlashtirish', desc:'Mos elementlarni topish', levels:2, prereq:[], mechanic:'matching',
+        data:{
+          1:[['2+2','4'],['3+3','6'],['5+5','10'],['10-3','7'],['8-2','6']],
+          2:[['12÷3','4'],['15÷5','3'],['7×3','21'],['9×2','18'],['20-5','15']]
+        }},
+      { id:'mem.seq', name:'Ketma-ketlik', desc:'Qonuniyatni topish', levels:2, prereq:['mem.match'], mechanic:'sequence',
+        data:{
+          1:[["2","4","6","8","10"],["1","3","5","7","9"],["5","10","15","20","25"],["3","6","9","12","15"],["10","20","30","40","50"]],
+          2:[["1","4","9","16","25"],["2","6","12","20","30"],["1","2","4","8","16"],["100","90","80","70","60"],["2","3","5","8","13"]]
         }}
     ]}
 ];
 
+/* ========== 3. GAMIFICATION ========== */
 const Game = {
   rank(xp){
-    const ranks=[[0,'Yangi boshlovchi'],[500,'O\'quvchi'],[2000,'Bilimdon'],[5000,'Ustoz'],[12000,'Akademik'],[30000,'Legenda']];
-    let r=ranks[0][1]; for(const [t,n] of ranks) if(xp>=t) r=n; return r;
+    const r=[[0,'Yangi boshlovchi'],[300,"O'quvchi"],[1000,'Bilimdon'],[3000,'Ustoz'],[8000,'Akademik'],[20000,'Legenda']];
+    let out=r[0][1]; for(const [t,n] of r) if(xp>=t) out=n; return out;
   },
-  level(xp){ return Math.floor(Math.sqrt(xp/50))+1; },
-  addXP(s, amount){
-    s.user.xp += amount;
-    if(amount>0) this.toast(`+${amount} XP`);
-  },
+  level(xp){ return Math.floor(Math.sqrt(xp/40))+1; },
+  addXP(s, amt){ s.user.xp+=Math.max(0,amt|0); if(amt>0) this.toast(`+${amt} XP`); },
   touchStreak(s){
-    const today = new Date().toISOString().slice(0,10);
-    if(s.user.lastDay === today) return;
-    const y = new Date(Date.now()-86400000).toISOString().slice(0,10);
-    s.user.streak = (s.user.lastDay === y) ? s.user.streak+1 : 1;
-    s.user.lastDay = today;
+    const today=new Date().toISOString().slice(0,10);
+    if(s.user.lastDay===today) return;
+    const y=new Date(Date.now()-86400000).toISOString().slice(0,10);
+    s.user.streak=(s.user.lastDay===y)?s.user.streak+1:1;
+    s.user.lastDay=today;
     if(s.user.streak===7) this.addXP(s,100);
   },
-  unlock(s, id, title){
+  unlock(s,id,title){
     if(!s.user.achievements.find(a=>a.id===id)){
       s.user.achievements.push({id,title,at:Date.now()});
       this.toast(`🏆 Yutuq: ${title}`);
     }
   },
+  haptic(type='light'){
+    try{ if(window.Telegram?.WebApp?.HapticFeedback) Telegram.WebApp.HapticFeedback.impactOccurred(type); }catch(e){}
+  },
   toast(msg){
     const el=document.createElement('div'); el.className='toast'; el.textContent=msg;
-    document.body.appendChild(el); setTimeout(()=>el.remove(),2200);
+    document.body.appendChild(el); setTimeout(()=>el.remove(),2000);
   }
 };
 
+/* ========== 4. ADAPTIVE + SM-2 ========== */
 const Adaptive = {
-  initSkill(state, skillId){
-    if(!state.skills[skillId]) state.skills[skillId] = { mastery:0, items:{}, levelsDone:[] };
-    return state.skills[skillId];
+  initSkill(state,id){
+    if(!state.skills[id]) state.skills[id]={ mastery:0, items:{}, levelsDone:[] };
+    return state.skills[id];
   },
-  record(state, skillId, prompt, correct){
-    const sk = Adaptive.initSkill(state, skillId);
-    const it = sk.items[prompt] || { correct:0, wrong:0, ease:2.5, interval:1, nextReview:0 };
+  record(state, skillId, prompt, correct, ms){
+    const sk=this.initSkill(state,skillId);
+    const it=sk.items[prompt]||{correct:0,wrong:0,ease:2.5,interval:1,nextReview:0};
     if(correct){
       it.correct++;
-      it.ease = Math.min(2.8, it.ease + 0.1);
-      it.interval = Math.round(it.interval * it.ease);
-      it.nextReview = Date.now() + it.interval*86400000;
+      it.ease=Math.min(2.8,it.ease+0.1);
+      it.interval=Math.round(it.interval*it.ease);
+      it.nextReview=Date.now()+it.interval*86400000;
       state.stats.totalCorrect++;
     } else {
       it.wrong++;
-      it.ease = Math.max(1.3, it.ease - 0.2);
-      it.interval = 1;
-      it.nextReview = Date.now() + 86400000;
+      it.ease=Math.max(1.3,it.ease-0.2);
+      it.interval=1;
+      it.nextReview=Date.now()+86400000;
       state.stats.totalWrong++;
     }
-    sk.items[prompt] = it;
-    const items = Object.values(sk.items);
-    const total = items.reduce((a,b)=>a+b.correct+b.wrong,0) || 1;
-    const corr = items.reduce((a,b)=>a+b.correct,0);
-    sk.mastery = Math.round((corr/total)*100)/100;
+    sk.items[prompt]=it;
+    const arr=Object.values(sk.items);
+    const total=arr.reduce((a,b)=>a+b.correct+b.wrong,0)||1;
+    const corr=arr.reduce((a,b)=>a+b.correct,0);
+    sk.mastery=Math.round((corr/total)*100)/100;
+  },
+  duePrompts(sk){
+    const now=Date.now();
+    return Object.entries(sk.items).filter(([,v])=>v.nextReview<=now).map(([k])=>k);
   }
 };
 
-function buildQuestions(state, skill, level, count=8){
-  let pairs;
-  if(skill.gen){ pairs = skill.gen(level); }
-  else { pairs = skill.items[level] || skill.items[Object.keys(skill.items).length] || []; }
-  pairs = [...pairs].sort(()=>Math.random()-0.5).slice(0,count);
-  return pairs.map(([q,a])=>{
-    const pool = (skill.gen ? [] : (skill.items[level]||[])).map(x=>x[1]);
-    const distract = [...new Set([...pool, a])].filter(x=>x!==a).sort(()=>Math.random()-0.5).slice(0,3);
-    while(distract.length<3){ const r=String(Math.floor(Math.random()*50)+1); if(r!==a) distract.push(r); }
-    return { q, a, options:[a,...distract].sort(()=>Math.random()-0.5) };
+function shuffle(a){ a=[...a]; for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function shuffleInPlace(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+/* ========== 5. QUESTION / SESSION BUILDER ========== */
+function getPairs(skill, level){
+  if(skill.gen) return skill.gen(level);
+  return skill.data[level] || skill.data[Object.keys(skill.data).length] || [];
+}
+
+function buildMCQuestions(state, skill, level, count=8){
+  const sk=Adaptive.initSkill(state, skill.id);
+  const pairs=getPairs(skill, level);
+  // Spaced repetition: due prompts first
+  const due=Adaptive.duePrompts(sk);
+  let picked=[];
+  if(due.length){
+    const duePairs=pairs.filter(p=>due.includes(p[0]));
+    picked.push(...duePairs.slice(0,3));
+  }
+  const rest=shuffle(pairs.filter(p=>!picked.includes(p)));
+  while(picked.length<count && rest.length) picked.push(rest.shift());
+  while(picked.length<count && pairs.length) picked.push(pairs[Math.floor(Math.random()*pairs.length)]);
+  picked=picked.slice(0,count);
+
+  return picked.map(([q,a])=>{
+    const pool=pairs.map(x=>x[1]);
+    const distract=[...new Set([...pool,a])].filter(x=>x!==a);
+    const opts=shuffle(distract).slice(0,3);
+    while(opts.length<3){ const r=String(Math.floor(Math.random()*80)+1); if(r!==a && !opts.includes(r)) opts.push(r); }
+    return { q, a, options: shuffle([a,...opts]) };
   });
 }
 
+function buildSession(state, skill, level){
+  const mech = skill.mechanic || 'mc';
+  const pairs = getPairs(skill, level);
+
+  if(mech==='matching'){
+    const chosen = shuffle(pairs).slice(0, Math.min(5, pairs.length));
+    return { mech:'matching', pairs: chosen };
+  }
+  if(mech==='memory'){
+    const chosen = shuffle(pairs).slice(0, Math.min(6, pairs.length));
+    const cards=[];
+    chosen.forEach(([a,b],i)=>{ cards.push({id:i,label:a}); cards.push({id:i,label:b}); });
+    return { mech:'memory', cards: shuffle(cards), totalPairs: chosen.length };
+  }
+  if(mech==='sequence'){
+    const items = pairs[Math.floor(Math.random()*pairs.length)];
+    return { mech:'sequence', answer: items, shuffled: shuffle(items) };
+  }
+  if(mech==='typing'){
+    const qs = shuffle(pairs).slice(0, Math.min(6, pairs.length)).map(([q,a])=>({q,a}));
+    return { mech:'typing', questions: qs };
+  }
+  if(mech==='speed'){
+    const qs = buildMCQuestions(state, skill, level, 8);
+    return { mech:'speed', questions: qs, timePerQ: 10 };
+  }
+  if(mech==='audio'){
+    const qs = buildMCQuestions(state, skill, level, 6);
+    return { mech:'audio', questions: qs };
+  }
+  // default mc or boss
+  const qs = buildMCQuestions(state, skill, level, skill.id.includes('boss')?10:8);
+  return { mech:'mc', questions: qs };
+}
+
+/* ========== 6. UI ========== */
 const UI = {
   state:null,
+  currentAcademyId:'geography',
+  currentGame:null,
+  session:null,
+
   show(id){
     document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
-    document.getElementById('screen-'+id).classList.add('active');
+    const el=document.getElementById('screen-'+id);
+    if(el) el.classList.add('active');
     this.renderHud();
+    const nav=document.getElementById('bottomNav');
+    if(this.state && this.state.user.ageGroup && id!=='game' && id!=='onboarding' && id!=='diagnostic'){
+      nav.style.display='flex';
+    } else {
+      nav.style.display='none';
+    }
+    document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active', b.dataset.nav===id));
+    try{ window.Telegram?.WebApp?.BackButton?.show(); }catch(e){}
+    window.scrollTo({top:0,behavior:'instant'});
   },
+
   renderHud(){
     const s=this.state; if(!s) return;
-    document.getElementById('hud').innerHTML = `
-      <div class="pill">⭐ XP: <b>${s.user.xp}</b></div>
-      <div class="pill">🎯 Level: <b>${Game.level(s.user.xp)}</b></div>
-      <div class="pill streak-fire">🔥 ${s.user.streak} kun</div>
-      <button class="btn sm ghost" onclick="UI.show('profile');UI.renderProfile()">Profil</button>
+    document.getElementById('hud').innerHTML=`
+      <div class="pill">⭐ <b>${s.user.xp}</b> XP</div>
+      <div class="pill">🎯 Lv <b>${Game.level(s.user.xp)}</b></div>
+      <div class="pill" style="color:var(--warn)">🔥 ${s.user.streak}</div>
     `;
   },
+
   renderOnboarding(){
-    document.getElementById('screen-onboarding').innerHTML = `
-      <div class="card center" style="max-width:560px;margin:40px auto">
+    document.getElementById('screen-onboarding').innerHTML=`
+      <div class="card center" style="max-width:560px;margin:30px auto">
         <div style="font-size:3rem">🎓</div>
-        <h1 style="margin:10px 0">MaxX Edu'ga xush kelibsiz</h1>
+        <h1 style="margin:10px 0">MaxX Edu</h1>
         <p class="muted">O'yin orqali o'rgan — har bir level yangi bilim</p>
-        <div class="row" style="justify-content:center;margin-top:20px">
-          <button class="btn" onclick="UI.startFromOnboarding('kid')">👶 Bola (4–10)</button>
-          <button class="btn" onclick="UI.startFromOnboarding('teen')">🧑 O'smir (11–17)</button>
-          <button class="btn" onclick="UI.startFromOnboarding('adult')">👨 Kattalar (18+)</button>
+        <p class="muted" style="font-size:.85rem;margin-top:6px">Yoshingizni tanlang:</p>
+        <div class="row" style="justify-content:center;margin-top:16px">
+          <button class="btn" onclick="UI.pickAge('kid')">👶 Bola (4–10)</button>
+          <button class="btn" onclick="UI.pickAge('teen')">🧑 O'smir (11–17)</button>
+          <button class="btn" onclick="UI.pickAge('adult')">👨 Kattalar (18+)</button>
         </div>
       </div>
     `;
     this.show('onboarding');
   },
-  startFromOnboarding(age){
-    this.state.user.ageGroup = age;
+
+  pickAge(age){
+    this.state.user.ageGroup=age;
+    Store.save(this.state);
+    this.startDiagnostic();
+  },
+
+  startDiagnostic(){
+    // 5 mixed questions from different academies
+    const all=[]; ACADEMIES.forEach(a=>a.skills.forEach(sk=>all.push({a,sk})));
+    const picked=shuffle(all).slice(0,5);
+    const qs=[];
+    picked.forEach(({sk})=>{
+      const p=getPairs(sk,1);
+      if(p && p.length){
+        const [q,a]=p[Math.floor(Math.random()*p.length)];
+        const pool=p.map(x=>x[1]);
+        const distract=shuffle([...new Set(pool)].filter(x=>x!==a)).slice(0,3);
+        while(distract.length<3) distract.push(String(Math.floor(Math.random()*50)+1));
+        qs.push({q, a, options:shuffle([a,...distract])});
+      }
+    });
+    this.session={ idx:0, qs, correct:0 };
+    this.renderDiagnosticQ();
+    this.show('diagnostic');
+  },
+
+  renderDiagnosticQ(){
+    const s=this.session; const q=s.qs[s.idx];
+    if(!q){ this.finishDiagnostic(); return; }
+    document.getElementById('screen-diagnostic').innerHTML=`
+      <div class="card center" style="max-width:640px;margin:10px auto 16px">
+        <h3>🧪 Boshlang'ich diagnostika</h3>
+        <p class="muted">Savol ${s.idx+1}/${s.qs.length} — darajangizni aniqlaymiz</p>
+      </div>
+      <div class="qbox"><div class="q">${q.q}</div></div>
+      <div class="options">
+        ${q.options.map((o,i)=>`<button class="opt" onclick="UI.diagAnswer(this,${i})">${o}</button>`).join('')}
+      </div>
+    `;
+  },
+
+  diagAnswer(btn, idx){
+    const s=this.session; const q=s.qs[s.idx];
+    const correct = q.options[idx]===q.a;
+    document.querySelectorAll('.opt').forEach(b=>b.disabled=true);
+    if(correct){ btn.classList.add('correct'); s.correct++; Game.haptic('light'); }
+    else { btn.classList.add('wrong'); document.querySelectorAll('.opt').forEach(b=>{ if(b.textContent===q.a) b.classList.add('correct'); }); }
+    setTimeout(()=>{ s.idx++; this.renderDiagnosticQ(); }, correct?450:900);
+  },
+
+  finishDiagnostic(){
+    const acc=this.session.correct/this.session.qs.length;
+    this.state.diagnosticsDone=true;
+    this.state.user.xp += 20;
     Store.save(this.state);
     this.renderDashboard();
+    Game.toast(`Diagnostika tugadi: ${Math.round(acc*100)}%`);
   },
+
   renderDashboard(){
     const s=this.state;
-    const dailyDone = s.daily.date === new Date().toISOString().slice(0,10) && s.daily.done;
-    document.getElementById('screen-dashboard').innerHTML = `
-      <div class="card" style="margin-bottom:16px">
+    const dailyDone = s.user.dailyDone===new Date().toISOString().slice(0,10);
+    document.getElementById('screen-dashboard').innerHTML=`
+      <div class="card" style="margin-bottom:14px">
         <div class="row" style="justify-content:space-between">
           <div>
             <h2>Salom, ${s.user.name}! 👋</h2>
-            <p class="muted">Daraja: ${Game.rank(s.user.xp)} · ${Game.level(s.user.xp)}-level</p>
+            <p class="muted">${Game.rank(s.user.xp)} · ${Game.level(s.user.xp)}-level</p>
           </div>
-          <div class="center">
-            <div class="big">${s.user.xp}</div>
-            <div class="muted">XP</div>
-          </div>
+          <div class="center"><div class="big">${s.user.xp}</div><div class="muted">XP</div></div>
         </div>
+        <div class="bar"><i style="width:${Math.min(100, (s.user.xp%200)/2)}%"></i></div>
+        <div class="muted" style="font-size:.78rem;margin-top:6px">Keyingi darajagacha: ${200-(s.user.xp%200)} XP</div>
       </div>
-      <div class="card" style="margin-bottom:16px">
+
+      <div class="card" style="margin-bottom:14px">
         <div class="row" style="justify-content:space-between">
-          <div><b>🎯 Kunlik topshiriq</b><p class="muted" style="font-size:.85rem">5 ta aralash savol · +50 XP</p></div>
+          <div><b>🎯 Kunlik topshiriq</b><p class="muted" style="font-size:.82rem">5 ta aralash savol · +50 XP</p></div>
           <button class="btn sm" ${dailyDone?'disabled':''} onclick="dailyChallenge()">${dailyDone?'✅ Bajarildi':'Boshlash'}</button>
         </div>
       </div>
-      <h3 style="margin:16px 0 10px">📚 Akademiyalar</h3>
+
+      <h3 style="margin:14px 0 8px">📚 Akademiyalar</h3>
       <div class="grid g3">
         ${ACADEMIES.map(a=>{
-          const total = a.skills.length;
-          const done = a.skills.filter(sk=> (s.skills[sk.id]?.mastery||0)>=0.8 ).length;
-          const pct = total? Math.round(done/total*100):0;
+          const total=a.skills.length;
+          const done=a.skills.filter(sk=>(s.skills[sk.id]?.mastery||0)>=0.8).length;
+          const pct=total?Math.round(done/total*100):0;
           return `
             <div class="card academy" onclick="UI.renderAcademy('${a.id}')">
               <div class="icon">${a.icon}</div>
               <h3>${a.name}</h3>
               <p>${a.desc}</p>
               <div class="bar"><i style="width:${pct}%"></i></div>
-              <div class="muted" style="font-size:.8rem;margin-top:6px">${done}/${total} ko'nikma tugallangan</div>
+              <div class="muted" style="font-size:.76rem;margin-top:5px">${done}/${total} ko'nikma</div>
             </div>
           `;
         }).join('')}
@@ -319,25 +517,36 @@ const UI = {
     `;
     this.show('dashboard');
   },
+
+  openCurrentAcademy(){ this.renderAcademy(this.currentAcademyId); },
+
+  isSkillUnlocked(skill){
+    if(!skill.prereq || !skill.prereq.length) return true;
+    return skill.prereq.every(id=>(this.state.skills[id]?.mastery||0)>=0.8);
+  },
+
   renderAcademy(id){
-    const a = ACADEMIES.find(x=>x.id===id); const s=this.state;
-    document.getElementById('screen-academy').innerHTML = `
+    this.currentAcademyId=id;
+    const a=ACADEMIES.find(x=>x.id===id); const s=this.state;
+    document.getElementById('screen-academy').innerHTML=`
       <button class="btn sm ghost" onclick="UI.renderDashboard()">← Orqaga</button>
-      <h2 style="margin:16px 0">${a.icon} ${a.name}</h2>
+      <h2 style="margin:14px 0">${a.icon} ${a.name}</h2>
       <div class="grid g2">
         ${a.skills.map(sk=>{
-          const st = s.skills[sk.id] || {mastery:0};
-          const pct = Math.round(st.mastery*100);
+          const st=s.skills[sk.id]||{mastery:0,levelsDone:[]};
+          const pct=Math.round(st.mastery*100);
+          const unlocked=this.isSkillUnlocked(sk);
+          const mechLabel={mc:'Variant',matching:'Juftlash',memory:'Karta',sequence:'Tartib',typing:'Yozish',speed:'Tezlik'}[sk.mechanic||'mc'];
           return `
-            <div class="skill" onclick="UI.startSkill('${sk.id}')">
-              <div>
-                <b>${sk.name}</b>
+            <div class="skill ${unlocked?'':'locked'}" onclick="${unlocked?`UI.startSkill('${sk.id}')`:''}">
+              <div style="flex:1">
+                <b>${sk.name} ${unlocked?'':'🔒'}</b>
                 <div class="meta">${sk.desc}</div>
-                <div class="bar" style="width:160px"><i style="width:${pct}%"></i></div>
+                <div class="bar" style="width:150px"><i style="width:${pct}%"></i></div>
               </div>
               <div class="center">
-                <div class="tag">${pct}%</div>
-                <div class="meta" style="margin-top:4px">${sk.levels} level</div>
+                <div class="tag">${mechLabel}</div>
+                <div class="meta" style="margin-top:4px">${pct}% · ${st.levelsDone.length}/${sk.levels}</div>
               </div>
             </div>
           `;
@@ -346,88 +555,349 @@ const UI = {
     `;
     this.show('academy');
   },
-  currentGame:null,
+
   startSkill(skillId){
     let skill, academy;
     for(const a of ACADEMIES){ for(const sk of a.skills){ if(sk.id===skillId){ skill=sk; academy=a; break; } } }
-    const st = Adaptive.initSkill(this.state, skillId);
-    let level = 1;
+    if(!skill) return;
+    if(!this.isSkillUnlocked(skill)){ Game.toast('Avval oldingi ko\'nikmani 80% qiling'); return; }
+    const st=Adaptive.initSkill(this.state, skillId);
+    let level=1;
     for(let i=1;i<=skill.levels;i++){ if(!st.levelsDone.includes(i)){ level=i; break; } }
-    if(level>skill.levels) level = skill.levels;
-    this.currentGame = { skill, academy, level, questions:[], idx:0, correct:0, wrong:0, startedAt:0 };
-    this.currentGame.questions = buildQuestions(this.state, skill, level, 8);
-    this.renderQuestion();
+    if(level>skill.levels) level=skill.levels;
+
+    const session=buildSession(this.state, skill, level);
+    this.currentGame={ skill, academy, level, session, sessionStart:Date.now(), correct:0, wrong:0, idx:0, total:0 };
+    this.renderGame();
     this.show('game');
   },
-  renderQuestion(){
-    const g = this.currentGame; const q = g.questions[g.idx];
-    g.startedAt = Date.now();
-    const pct = Math.round(g.idx/g.questions.length*100);
-    document.getElementById('screen-game').innerHTML = `
+
+  renderGame(){
+    const g=this.currentGame; const s=g.session;
+    const mech=s.mech;
+    if(mech==='matching') return this.renderMatching();
+    if(mech==='memory') return this.renderMemory();
+    if(mech==='sequence') return this.renderSequence();
+    if(mech==='typing') return this.renderTyping();
+    if(mech==='speed') return this.renderSpeed();
+    if(mech==='audio') return this.renderMC(true);
+    return this.renderMC(false);
+  },
+
+  /* ---- Multiple Choice ---- */
+  renderMC(audio=false){
+    const g=this.currentGame; const s=g.session; const q=s.questions[g.idx];
+    if(!q){ this.finishGame(); return; }
+    const pct=Math.round(g.idx/s.questions.length*100);
+    document.getElementById('screen-game').innerHTML=`
       <div class="row" style="justify-content:space-between;margin-bottom:10px">
         <button class="btn sm ghost" onclick="UI.renderAcademy('${g.academy.id}')">← Chiqish</button>
-        <div class="pill">${g.skill.name} · Level ${g.level}</div>
-        <div class="pill">Savol ${g.idx+1}/${g.questions.length}</div>
+        <div class="pill">${g.skill.name} · Lv ${g.level}</div>
+        <div class="pill">${g.idx+1}/${s.questions.length}</div>
       </div>
-      <div class="bar" style="margin-bottom:16px"><i style="width:${pct}%"></i></div>
+      <div class="bar" style="margin-bottom:12px"><i style="width:${pct}%"></i></div>
       <div class="qbox">
-        <div class="muted">Savol</div>
-        <div class="q">${q.q}</div>
+        ${audio?`<button class="btn sm" onclick="UI.speak('${q.q.replace(/'/g,"\\'")}')">🔊 Tinglash</button>`:''}
+        <div class="q">${audio?'🔊 Eshiting va tanlang':q.q}</div>
       </div>
       <div class="options">
-        ${q.options.map((o,i)=>`<button class="opt" onclick="UI.answer(this,${i})">${o}</button>`).join('')}
+        ${q.options.map((o,i)=>`<button class="opt" onclick="UI.answerMC(this,${i})">${o}</button>`).join('')}
       </div>
     `;
   },
-  answer(btn, idx){
-    const g = this.currentGame; const q = g.questions[g.idx];
-    const selected = q.options[idx];
+
+  speak(text){
+    try{
+      const u=new SpeechSynthesisUtterance(text);
+      u.lang='en-US'; u.rate=0.95;
+      speechSynthesis.cancel(); speechSynthesis.speak(u);
+    }catch(e){ Game.toast('Ovoz qo\'llab-quvvatlanmaydi'); }
+  },
+
+  answerMC(btn, idx){
+    const g=this.currentGame; const q=g.session.questions[g.idx];
+    const selected=q.options[idx];
     document.querySelectorAll('.opt').forEach(b=>b.disabled=true);
-    const correct = selected === q.a;
-    if(correct){ btn.classList.add('correct'); g.correct++; Game.addXP(this.state, 10); }
-    else {
-      btn.classList.add('wrong');
-      g.wrong++;
-      document.querySelectorAll('.opt').forEach(b=>{ if(b.textContent===q.a) b.classList.add('correct'); });
-    }
-    Adaptive.record(this.state, g.skill.id, q.q, correct);
+    const ok=selected===q.a;
+    if(ok){ btn.classList.add('correct'); g.correct++; Game.addXP(this.state,10); Game.haptic('light'); }
+    else { btn.classList.add('wrong'); g.wrong++; document.querySelectorAll('.opt').forEach(b=>{ if(b.textContent===q.a) b.classList.add('correct'); }); Game.haptic('heavy'); }
+    Adaptive.record(this.state, g.skill.id, q.q, ok, 0);
     Game.touchStreak(this.state);
     Store.save(this.state);
-    setTimeout(()=>{
-      g.idx++;
-      if(g.idx>=g.questions.length) UI.finishGame();
-      else UI.renderQuestion();
-    }, correct?600:1100);
+    setTimeout(()=>{ g.idx++; this.renderMC(false); }, ok?500:950);
   },
+
+  /* ---- Speed Challenge ---- */
+  renderSpeed(){
+    const g=this.currentGame; const s=g.session;
+    if(g.idx>=s.questions.length){ this.finishGame(); return; }
+    const q=s.questions[g.idx];
+    const pct=Math.round(g.idx/s.questions.length*100);
+    document.getElementById('screen-game').innerHTML=`
+      <div class="row" style="justify-content:space-between;margin-bottom:10px">
+        <button class="btn sm ghost" onclick="UI.renderAcademy('${g.academy.id}')">← Chiqish</button>
+        <div class="pill">⚡ Tezlik · Lv ${g.level}</div>
+        <div class="pill">${g.idx+1}/${s.questions.length}</div>
+      </div>
+      <div class="bar" style="margin-bottom:8px"><i style="width:${pct}%"></i></div>
+      <div class="timerbar"><i id="speedTimer" style="width:100%"></i></div>
+      <div class="qbox"><div class="q">${q.q}</div></div>
+      <div class="options">
+        ${q.options.map((o,i)=>`<button class="opt" onclick="UI.answerSpeed(this,${i})">${o}</button>`).join('')}
+      </div>
+    `;
+    this.startSpeedTimer();
+  },
+
+  startSpeedTimer(){
+    clearInterval(this._timerInt);
+    const el=document.getElementById('speedTimer');
+    if(!el) return;
+    let left=100;
+    this._timerInt=setInterval(()=>{
+      left-=1;
+      if(el) el.style.width=left+'%';
+      if(left<=0){ clearInterval(this._timerInt); this.speedTimeout(); }
+    },100);
+  },
+
+  answerSpeed(btn, idx){
+    clearInterval(this._timerInt);
+    const g=this.currentGame; const q=g.session.questions[g.idx];
+    document.querySelectorAll('.opt').forEach(b=>b.disabled=true);
+    const ok=q.options[idx]===q.a;
+    if(ok){ btn.classList.add('correct'); g.correct++; Game.addXP(this.state,12); Game.haptic('light'); }
+    else { btn.classList.add('wrong'); g.wrong++; document.querySelectorAll('.opt').forEach(b=>{ if(b.textContent===q.a) b.classList.add('correct'); }); Game.haptic('heavy'); }
+    Adaptive.record(this.state, g.skill.id, q.q, ok, 0);
+    Game.touchStreak(this.state); Store.save(this.state);
+    setTimeout(()=>{ g.idx++; this.renderSpeed(); }, ok?400:850);
+  },
+
+  speedTimeout(){
+    const g=this.currentGame; const q=g.session.questions[g.idx];
+    document.querySelectorAll('.opt').forEach(b=>{ b.disabled=true; if(b.textContent===q.a) b.classList.add('correct'); });
+    g.wrong++;
+    Adaptive.record(this.state, g.skill.id, q.q, false, 0);
+    Store.save(this.state);
+    setTimeout(()=>{ g.idx++; this.renderSpeed(); }, 850);
+  },
+
+  /* ---- Matching ---- */
+  renderMatching(){
+    const g=this.currentGame; const s=g.session;
+    if(!this._matchState || this._matchState.gameId!==g.sessionStart){
+      const left=shuffle(s.pairs.map((p,i)=>({id:i,text:p[0]})));
+      const right=shuffle(s.pairs.map((p,i)=>({id:i,text:p[1]})));
+      this._matchState={ gameId:g.sessionStart, left, right, selLeft:null, selRight:null, done:0, wrong:0 };
+    }
+    const m=this._matchState;
+    document.getElementById('screen-game').innerHTML=`
+      <div class="row" style="justify-content:space-between;margin-bottom:10px">
+        <button class="btn sm ghost" onclick="UI.renderAcademy('${g.academy.id}')">← Chiqish</button>
+        <div class="pill">🔗 Juftlashtirish · Lv ${g.level}</div>
+        <div class="pill">${m.done}/${s.pairs.length}</div>
+      </div>
+      <p class="muted center" style="margin-bottom:10px">Chapdan birini, o'ngdan mosini tanlang</p>
+      <div class="match-grid">
+        <div class="grid">
+          ${m.left.map(x=>`<div class="mcard ${x.done?'ok':''} ${m.selLeft===x.id?'sel':''}" onclick="UI.pickMatch('L',${x.id})">${x.text}</div>`).join('')}
+        </div>
+        <div class="grid">
+          ${m.right.map(x=>`<div class="mcard ${x.done?'ok':''} ${m.selRight===x.id?'sel':''}" onclick="UI.pickMatch('R',${x.id})">${x.text}</div>`).join('')}
+        </div>
+      </div>
+    `;
+  },
+
+  pickMatch(side, id){
+    const m=this._matchState; const g=this.currentGame;
+    if(side==='L') m.selLeft=id; else m.selRight=id;
+    if(m.selLeft!==null && m.selRight!==null){
+      const l=m.left.find(x=>x.id===m.selLeft), r=m.right.find(x=>x.id===m.selRight);
+      if(l.id===r.id){
+        l.done=true; r.done=true; m.done++; g.correct++;
+        Game.addXP(this.state,10); Game.haptic('light');
+        Adaptive.record(this.state, g.skill.id, l.text+'='+r.text, true, 0);
+      } else {
+        g.wrong++; m.wrong++; Game.haptic('heavy');
+        Game.toast('❌ Mos emas');
+      }
+      m.selLeft=null; m.selRight=null;
+      Game.touchStreak(this.state); Store.save(this.state);
+      setTimeout(()=>{
+        if(m.done>=g.session.pairs.length) this.finishGame();
+        else this.renderMatching();
+      }, 350);
+    } else {
+      this.renderMatching();
+    }
+  },
+
+  /* ---- Memory Cards ---- */
+  renderMemory(){
+    const g=this.currentGame; const s=g.session;
+    if(!this._memState || this._memState.gameId!==g.sessionStart){
+      this._memState={ gameId:g.sessionStart, flipped:[], matched:0, lock:false };
+    }
+    const m=this._memState;
+    const cards=s.cards;
+    document.getElementById('screen-game').innerHTML=`
+      <div class="row" style="justify-content:space-between;margin-bottom:10px">
+        <button class="btn sm ghost" onclick="UI.renderAcademy('${g.academy.id}')">← Chiqish</button>
+        <div class="pill">🃏 Memory · Lv ${g.level}</div>
+        <div class="pill">${m.matched}/${s.totalPairs}</div>
+      </div>
+      <div class="match-grid" style="grid-template-columns:repeat(4,1fr);gap:8px">
+        ${cards.map((c,i)=>{
+          const isMatched=c.matched;
+          const isFlipped=m.flipped.includes(i)||isMatched;
+          return `<div class="mcard ${isFlipped?'':'hidden-card'} ${isFlipped?'flipped':''} ${isMatched?'ok':''}" onclick="UI.flipCard(${i})">${isFlipped?c.label:'?'}</div>`;
+        }).join('')}
+      </div>
+    `;
+  },
+
+  flipCard(i){
+    const m=this._memState; const g=this.currentGame;
+    if(m.lock || m.flipped.includes(i)) return;
+    const card=g.session.cards[i];
+    if(card.matched) return;
+    m.flipped.push(i);
+    this.renderMemory();
+    if(m.flipped.length===2){
+      const [a,b]=m.flipped;
+      const ca=g.session.cards[a], cb=g.session.cards[b];
+      if(ca.id===cb.id && a!==b){
+        ca.matched=true; cb.matched=true; m.matched++; g.correct++;
+        Game.addXP(this.state,10); Game.haptic('light');
+        Adaptive.record(this.state, g.skill.id, ca.label+'|'+cb.label, true, 0);
+        m.flipped=[]; Game.touchStreak(this.state); Store.save(this.state);
+        setTimeout(()=>{
+          if(m.matched>=g.session.totalPairs) this.finishGame();
+          else this.renderMemory();
+        }, 400);
+      } else {
+        m.lock=true; g.wrong++; Game.haptic('heavy');
+        setTimeout(()=>{ m.flipped=[]; m.lock=false; this.renderMemory(); }, 700);
+      }
+    }
+  },
+
+  /* ---- Sequence Builder ---- */
+  renderSequence(){
+    const g=this.currentGame; const s=g.session;
+    if(!this._seqState || this._seqState.gameId!==g.sessionStart){
+      this._seqState={ gameId:g.sessionStart, picked:[], shuffled: s.shuffled.map((t,i)=>({t,i})), done:false };
+    }
+    const st=this._seqState;
+    const answer=s.answer;
+    document.getElementById('screen-game').innerHTML=`
+      <div class="row" style="justify-content:space-between;margin-bottom:10px">
+        <button class="btn sm ghost" onclick="UI.renderAcademy('${g.academy.id}')">← Chiqish</button>
+        <div class="pill">🧩 Ketma-ketlik · Lv ${g.level}</div>
+      </div>
+      <div class="card" style="margin-bottom:12px">
+        <div class="muted" style="font-size:.8rem;margin-bottom:6px">Tanlangan tartib:</div>
+        <div class="row" style="min-height:32px">
+          ${st.picked.length? st.picked.map(t=>`<span class="tag" style="font-size:.9rem">${t}</span>`).join('') : '<span class="muted">—</span>'}
+        </div>
+      </div>
+      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(90px,1fr))">
+        ${st.shuffled.map((o,idx)=>{
+          const used=st.picked.includes(o.t);
+          return `<div class="seq-item ${used?'picked':''}" onclick="UI.pickSeq(${idx})" style="${used?'opacity:.4;pointer-events:none':''}">${o.t}</div>`;
+        }).join('')}
+      </div>
+      ${st.picked.length===answer.length?`<div class="center" style="margin-top:14px"><button class="btn" onclick="UI.checkSeq()">Tekshirish</button></div>`:''}
+    `;
+  },
+
+  pickSeq(idx){
+    const st=this._seqState;
+    const item=st.shuffled[idx];
+    if(!item || st.picked.includes(item.t)) return;
+    st.picked.push(item.t);
+    this.renderSequence();
+  },
+
+  checkSeq(){
+    const g=this.currentGame; const st=this._seqState;
+    const ok=st.picked.join('|')===g.session.answer.join('|');
+    if(ok){ g.correct++; Game.addXP(this.state,15); Game.haptic('light'); Game.toast('✅ To\'g\'ri!'); }
+    else { g.wrong++; Game.haptic('heavy'); Game.toast('❌ Xato. To\'g\'ri: '+g.session.answer.join(' ')); }
+    Adaptive.record(this.state, g.skill.id, g.session.answer.join(' '), ok, 0);
+    Game.touchStreak(this.state); Store.save(this.state);
+    setTimeout(()=>this.finishGame(), 900);
+  },
+
+  /* ---- Typing / Fill in blank ---- */
+  renderTyping(){
+    const g=this.currentGame; const s=g.session; const q=s.questions[g.idx];
+    if(!q){ this.finishGame(); return; }
+    const pct=Math.round(g.idx/s.questions.length*100);
+    document.getElementById('screen-game').innerHTML=`
+      <div class="row" style="justify-content:space-between;margin-bottom:10px">
+        <button class="btn sm ghost" onclick="UI.renderAcademy('${g.academy.id}')">← Chiqish</button>
+        <div class="pill">⌨️ Yozish · Lv ${g.level}</div>
+        <div class="pill">${g.idx+1}/${s.questions.length}</div>
+      </div>
+      <div class="bar" style="margin-bottom:12px"><i style="width:${pct}%"></i></div>
+      <div class="qbox">
+        <div class="muted">Inglizcha yozing:</div>
+        <div class="q">${q.q}</div>
+      </div>
+      <input class="text" id="typingInput" placeholder="Javobni yozing..." autocomplete="off" onkeydown="if(event.key==='Enter')UI.checkTyping()"/>
+      <div class="center" style="margin-top:12px"><button class="btn" onclick="UI.checkTyping()">Tekshirish</button></div>
+    `;
+    setTimeout(()=>document.getElementById('typingInput')?.focus(), 100);
+  },
+
+  checkTyping(){
+    const g=this.currentGame; const q=g.session.questions[g.idx];
+    const val=(document.getElementById('typingInput')?.value||'').trim().toLowerCase();
+    const ok=val===q.a.toLowerCase();
+    if(ok){ g.correct++; Game.addXP(this.state,12); Game.haptic('light'); Game.toast('✅ To\'g\'ri!'); }
+    else { g.wrong++; Game.haptic('heavy'); Game.toast('❌ To\'g\'ri javob: '+q.a); }
+    Adaptive.record(this.state, g.skill.id, q.q, ok, 0);
+    Game.touchStreak(this.state); Store.save(this.state);
+    setTimeout(()=>{ g.idx++; this.renderTyping(); }, ok?500:1100);
+  },
+
+  /* ---- Finish Session ---- */
   finishGame(){
-    const g = this.currentGame; const s=this.state;
-    const sk = Adaptive.initSkill(s, g.skill.id);
-    const acc = Math.round(g.correct/g.questions.length*100);
-    const passed = acc>=80;
+    const g=this.currentGame; const s=this.state;
+    const sk=Adaptive.initSkill(s, g.skill.id);
+    const totalQ = g.session.mech==='matching' ? g.session.pairs.length
+                 : g.session.mech==='memory' ? g.session.totalPairs
+                 : g.session.mech==='sequence' ? 1
+                 : g.session.questions.length;
+    const acc = totalQ? Math.round(g.correct/(g.correct+g.wrong||1)*100) : 0;
+    const passed = (g.correct+g.wrong)>0 && acc>=80;
     if(passed && !sk.levelsDone.includes(g.level)){
       sk.levelsDone.push(g.level);
-      Game.addXP(s, 50);
-      if(sk.levelsDone.length===g.skill.levels) Game.unlock(s, 'skill_'+g.skill.id, g.skill.name+' tugallandi');
+      Game.addXP(s,50);
+      if(sk.levelsDone.length===g.skill.levels) Game.unlock(s,'skill_'+g.skill.id, g.skill.name+' tugallandi');
     }
-    if(g.daily){ s.daily = { date: new Date().toISOString().slice(0,10), done:true }; Game.addXP(s,50); }
-    if(s.stats.totalCorrect>=100) Game.unlock(s,'correct100','100 ta to\'g\'ri javob');
+    if(s.stats.totalCorrect>=50) Game.unlock(s,'correct50',"50 ta to'g'ri javob");
+    if(s.stats.totalCorrect>=100) Game.unlock(s,'correct100',"100 ta to'g'ri javob");
     if(s.user.streak>=7) Game.unlock(s,'streak7','7 kunlik streak');
     s.stats.sessions++;
     Store.save(s);
-    document.getElementById('screen-result').innerHTML = `
-      <div class="card center" style="max-width:560px;margin:30px auto">
+
+    document.getElementById('screen-result').innerHTML=`
+      <div class="card center" style="max-width:560px;margin:24px auto">
         <div style="font-size:3rem">${passed?'🎉':'💪'}</div>
         <h2>${passed?'Level tugadi!':'Yana urinish kerak'}</h2>
         <p class="muted">${g.skill.name} · Level ${g.level}</p>
-        <div class="row" style="justify-content:center;margin:20px 0">
-          <div class="pill">✅ ${g.correct} to'g'ri</div>
-          <div class="pill">❌ ${g.wrong} xato</div>
+        <div class="row" style="justify-content:center;margin:18px 0">
+          <div class="pill">✅ ${g.correct}</div>
+          <div class="pill">❌ ${g.wrong}</div>
           <div class="pill">📊 ${acc}%</div>
         </div>
         <div class="bar"><i style="width:${acc}%"></i></div>
         <p class="muted" style="margin-top:10px">Mastery: ${Math.round(sk.mastery*100)}%</p>
-        ${passed?'<p style="color:var(--good);margin-top:8px">+50 XP bonus</p>':''}
-        <div class="row" style="justify-content:center;margin-top:20px">
+        ${passed?'<p style="color:var(--good);margin-top:6px">+50 XP bonus</p>':''}
+        <div class="row" style="justify-content:center;margin-top:18px">
           <button class="btn" onclick="UI.startSkill('${g.skill.id}')">Yana o'ynash</button>
           <button class="btn ghost" onclick="UI.renderAcademy('${g.academy.id}')">Ko'nikmalar</button>
           <button class="btn ghost" onclick="UI.renderDashboard()">Bosh sahifa</button>
@@ -436,59 +906,106 @@ const UI = {
     `;
     this.show('result');
   },
+
+  /* ---- Profile ---- */
   renderProfile(){
     const s=this.state;
-    const ach = s.user.achievements.length ? s.user.achievements.map(a=>`
+    const ach=s.user.achievements.length? s.user.achievements.map(a=>`
       <div class="ach"><span>🏆</span><div><b>${a.title}</b></div></div>
     `).join('') : '<p class="muted">Hali yutuqlar yo\'q. O\'ynab boshlang!</p>';
-    document.getElementById('screen-profile').innerHTML = `
-      <button class="btn sm ghost" onclick="UI.renderDashboard()">← Orqaga</button>
-      <div class="card" style="margin-top:16px">
+    document.getElementById('screen-profile').innerHTML=`
+      <div class="card">
         <h2>👤 ${s.user.name}</h2>
         <p class="muted">${Game.rank(s.user.xp)} · ${Game.level(s.user.xp)}-level · ${s.user.xp} XP</p>
-        <div class="row" style="margin-top:16px">
-          <div class="pill">🔥 ${s.user.streak} kun streak</div>
-          <div class="pill">✅ ${s.stats.totalCorrect} to'g'ri</div>
-          <div class="pill">❌ ${s.stats.totalWrong} xato</div>
+        <div class="row" style="margin-top:14px">
+          <div class="pill">🔥 ${s.user.streak} kun</div>
+          <div class="pill">✅ ${s.stats.totalCorrect}</div>
+          <div class="pill">❌ ${s.stats.totalWrong}</div>
           <div class="pill">🎮 ${s.stats.sessions} sessiya</div>
         </div>
       </div>
-      <h3 style="margin:20px 0 10px">🏆 Yutuqlar</h3>
+      <h3 style="margin:18px 0 8px">🏆 Yutuqlar</h3>
       <div class="grid g2">${ach}</div>
+      <div class="center" style="margin-top:20px">
+        <button class="btn sm ghost" onclick="UI.resetProgress()">🔄 Progressni tozalash</button>
+      </div>
     `;
     this.show('profile');
+  },
+
+  resetProgress(){
+    if(!confirm('Barcha progress o\'chiriladi. Davom etamizmi?')) return;
+    localStorage.removeItem(Store.key);
+    location.reload();
+  },
+
+  /* ---- Leaderboard ---- */
+  renderLeaderboard(){
+    const s=this.state;
+    const list=[...s.leaderboard, {name:s.user.name+' (Siz)', xp:s.user.xp, me:true}]
+      .sort((a,b)=>b.xp-a.xp);
+    document.getElementById('screen-leaderboard').innerHTML=`
+      <h2 style="margin-bottom:12px">🏆 Reyting</h2>
+      <div class="grid">
+        ${list.map((u,i)=>`
+          <div class="lb-row ${u.me?'me':''}">
+            <div><b>#${i+1}</b> · ${u.name}</div>
+            <div class="tag">${u.xp} XP</div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+    this.show('leaderboard');
   }
 };
 
+/* ========== 7. DAILY CHALLENGE ========== */
 function dailyChallenge(){
-  const s = UI.state;
-  const today = new Date().toISOString().slice(0,10);
-  if(s.daily.date===today && s.daily.done){ Game.toast('Bugun bajarildi ✅'); return; }
-  const all=[]; ACADEMIES.forEach(a=>a.skills.forEach(sk=>all.push(sk)));
-  const sk = all[Math.floor(Math.random()*all.length)];
-  const level = 1;
-  const qs = buildQuestions(s, sk, level, 5);
-  UI.currentGame = { skill:sk, academy:ACADEMIES.find(a=>a.skills.includes(sk)), level, questions:qs, idx:0, correct:0, wrong:0, startedAt:0, daily:true };
-  UI.renderQuestion();
+  const s=UI.state;
+  const today=new Date().toISOString().slice(0,10);
+  if(s.user.dailyDone===today){ Game.toast('Bugun bajarildi ✅'); return; }
+  const all=[]; ACADEMIES.forEach(a=>a.skills.forEach(sk=>all.push({a,sk})));
+  const {a,sk}=all[Math.floor(Math.random()*all.length)];
+  const qs=buildMCQuestions(s, sk, 1, 5);
+  UI.currentGame={ skill:sk, academy:a, level:1, session:{mech:'mc', questions:qs}, sessionStart:Date.now(), correct:0, wrong:0, idx:0, daily:true };
+  UI.renderMC(false);
   UI.show('game');
 }
 
+/* ========== 8. BOOT + TELEGRAM ========== */
 (function boot(){
-  let s = Store.load();
-  if(!s){ s = defaultState(); Store.save(s); }
-  if(window.Telegram && window.Telegram.WebApp){
-    const tg = window.Telegram.WebApp;
-    tg.ready();
-    tg.expand();
-    const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
-    if(u && u.first_name && (!s.user.name || s.user.name === "O'quvchi")){
-      s.user.name = u.first_name;
-      Store.save(s);
+  let s=Store.load();
+  if(!s){ s=defaultState(); Store.save(s); }
+  // Telegram WebApp
+  try{
+    const tg=window.Telegram?.WebApp;
+    if(tg){
+      tg.ready(); tg.expand();
+      if(tg.setHeaderColor) tg.setHeaderColor('#0b1020');
+      if(tg.BackButton){
+        tg.BackButton.onClick(()=>{
+          if(document.getElementById('screen-game').classList.contains('active')){
+            UI.renderAcademy(UI.currentAcademyId);
+          } else if(document.getElementById('screen-academy').classList.contains('active')){
+            UI.renderDashboard();
+          } else if(document.getElementById('screen-result').classList.contains('active')){
+            UI.renderDashboard();
+          } else if(document.getElementById('screen-profile').classList.contains('active') ||
+                    document.getElementById('screen-leaderboard').classList.contains('active')){
+            UI.renderDashboard();
+          }
+        });
+      }
+      const u=tg.initDataUnsafe?.user;
+      if(u && u.first_name && (!s.user.name || s.user.name==="O'quvchi")){
+        s.user.name=u.first_name;
+        Store.save(s);
+      }
     }
-  }
-  UI.state = s;
-  if(!s.user.ageGroup){ UI.renderOnboarding(); }
-  else { UI.renderDashboard(); }
+  }catch(e){}
+  UI.state=s;
+  if(!s.user.ageGroup) UI.renderOnboarding();
+  else UI.renderDashboard();
 })();
 </script>
 </body>
