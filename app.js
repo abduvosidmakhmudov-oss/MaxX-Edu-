@@ -434,14 +434,28 @@ const UI={
  finishOnb(){Store.save(this.state);const ag=ageById(this.state.user.ageGroup);if(ag.mode==='card'){this.renderDashboard();return;}this.startDiagnostic();},
 
  /* -------- DIAGNOSTIC -------- */
- startDiagnostic(){
-   const age=this.state.user.ageGroup;
-   const pool=[];ACADEMIES.forEach(a=>a.skills.forEach(sk=>{if(sk.ages.includes(age)&&sk.content&&sk.content[1]&&!sk.content.gen&&sk.mech!=='card')pool.push(sk);}));
-   if(!pool.length){this.state.diagnosticsDone=true;this.renderDashboard();return;}
-   const picked=shuffle(pool).slice(0,5);const qs=[];
-   picked.forEach(sk=>{const pairs=sk.content[1];if(!pairs||!pairs.length)return;const[q,a]=pairs[Math.floor(Math.random()*pairs.length)];const opts=shuffle([...new Set([a,...pairs.map(x=>x[1])])]).slice(0,4);while(opts.length<4)opts.push(String(Math.floor(Math.random()*30)+1));qs.push({q,a,options:shuffle([a,...opts.slice(0,3)]),skillId:sk.id});});
-   this.session={idx:0,qs,correct:0};this.renderDiagQ();this.show('diag');
- },
+startDiagnostic(){
+  const age=this.state.user.ageGroup;
+  const pool=[];
+  ACADEMIES.forEach(a=>a.skills.forEach(sk=>{
+    if(sk.ages.includes(age) && sk.content && sk.content[1] && !sk.content.gen && sk.mech!=='card' && sk.mech!=='speaking' && sk.mech!=='dragdrop' && sk.mech!=='map'){
+      pool.push(sk);
+    }
+  }));
+  if(!pool.length){ this.state.diagnosticsDone=true; this.renderDashboard(); return; }
+  const picked=shuffle(pool).slice(0,5);
+  const qs=[];
+  picked.forEach(sk=>{
+    const pairs=sk.content[1];
+    if(!pairs||!pairs.length) return;
+    const [q,a]=pairs[Math.floor(Math.random()*pairs.length)];
+    const opts=shuffle([...new Set([a,...pairs.map(x=>x[1])])]).slice(0,4);
+    while(opts.length<4) opts.push(String(Math.floor(Math.random()*30)+1));
+    qs.push({q,a,options:shuffle([a,...opts.slice(0,3)]),skillId:sk.id});
+  });
+  this.session={idx:0,qs,correct:0};
+  this.renderDiagQ(); this.show('diag');
+},
  renderDiagQ(){
    const s=this.session;const q=s.qs[s.idx];
    if(!q){this.finishDiag();return;}
