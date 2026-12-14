@@ -44,14 +44,10 @@ const ACADEMIES=[
    2:[['Turkiya','Anqara'],['Xitoy','Pekin'],['Hindiston','Nyu-Dehli'],['Yaponiya','Tokio'],['Misr','Qohira']],
    3:[['Avstraliya','Kanberra'],['Kanada','Ottava'],['Braziliya','Braziliya'],['Shveytsariya','Bern'],["Qozog'iston",'Astana']]
  }},
- {id:'geo.flags',name:'Bayroqlar',desc:"Bayroq va davlat",ages:['6-8','9-12'],levels:2,prereq:[],mech:'matching',content:{
-   1:[['🇫🇷','Fransiya'],['🇮🇹','Italiya'],['🇪🇸','Ispaniya'],['🇩🇪','Germaniya'],['🇯🇵','Yaponiya']],
-   2:[['🇹🇷','Turkiya'],['🇨🇳','Xitoy'],['🇮🇳','Hindiston'],['🇪🇬','Misr'],['🇧🇷','Braziliya']]
+{id:'geo.flags',name:'Bayroqlar',desc:"Bayroq va davlat",ages:['6-8','9-12'],levels:2,prereq:[],mech:'matching',content:{
+   1:[['<img src="https://flagcdn.com/w160/fr.png" style="width:90px;border-radius:6px;vertical-align:middle">','Fransiya'],['<img src="https://flagcdn.com/w160/it.png" style="width:90px;border-radius:6px;vertical-align:middle">','Italiya'],['<img src="https://flagcdn.com/w160/es.png" style="width:90px;border-radius:6px;vertical-align:middle">','Ispaniya'],['<img src="https://flagcdn.com/w160/de.png" style="width:90px;border-radius:6px;vertical-align:middle">','Germaniya'],['<img src="https://flagcdn.com/w160/jp.png" style="width:90px;border-radius:6px;vertical-align:middle">','Yaponiya']],
+   2:[['<img src="https://flagcdn.com/w160/tr.png" style="width:90px;border-radius:6px;vertical-align:middle">','Turkiya'],['<img src="https://flagcdn.com/w160/cn.png" style="width:90px;border-radius:6px;vertical-align:middle">','Xitoy'],['<img src="https://flagcdn.com/w160/in.png" style="width:90px;border-radius:6px;vertical-align:middle">','Hindiston'],['<img src="https://flagcdn.com/w160/eg.png" style="width:90px;border-radius:6px;vertical-align:middle">','Misr'],['<img src="https://flagcdn.com/w160/br.png" style="width:90px;border-radius:6px;vertical-align:middle">','Braziliya']]
  }},
- {id:'geo.oceans',name:"Okean va dengizlar",desc:"Suv havzalari",ages:['9-12','13-17'],levels:2,prereq:['geo.continents'],mech:'puzzle',content:{
-   1:[["Eng katta okean?","Tinch"],["Eng kichik okean?","Shimoliy Muz"],["Atlantika qaysi ikki qit'a orasida?","Amerika va Yevropa"],["Eng chuqur joy?","Mariana"],["Eng sho'r dengiz?","O'lik dengiz"]],
-   2:[["Eng katta dengiz?","Filippin"],["Hind okeani qaysi qit'alar yonida?","Afrika, Osiyo, Avstraliya"],["Atlantika okeanida nechta qit'a?","5"],["Eng uzun daryo?","Nil"],["Eng katta ko'l?","Kaspiy"]]
- }}
 ]},
 /* 2. MATEMATIKA */
 {id:'math',name:'Matematika',icon:'➗',desc:'Hisob, karra, mantiq',skills:[
