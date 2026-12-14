@@ -56,7 +56,7 @@ UI.startSpeak = function(word){
     }
   };
   rec.onerror = (e) => {
-    document.getElementById('speakRes').innerHTML = `<p class="mu">Xato: ${e.error}. “Bajardim”ni bosing.</p>`;
+    document.getElementById('speakRes').innerHTML = `<p class="mu">Xato: ${e.error}. O‘tkazish tugmasidan foydalaning.</p>`;
   };
   try{ rec.start(); } catch(err){ document.getElementById('speakRes').innerHTML='<p class="mu">Mikrofon ochilmadi</p>'; }
 };
