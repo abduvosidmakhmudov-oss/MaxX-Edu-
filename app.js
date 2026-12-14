@@ -272,7 +272,7 @@ const Store={
 };
 function defaultState(id){
  const today=new Date().toISOString().slice(0,10);
- return{activeId:id,user:{name:"O'quvchi",role:'self',parentId:null,ageGroup:null,pin:'1234',xp:0,streak:0,lastDay:null,achievements:[],interests:[],dailyDone:null,weeklyDone:null,screenSeconds:0,screenDate:today},
+ return{activeId:id,user:{name:"O'quvchi",role:'self',parentId:null,ageGroup:null,xp:0,streak:0,lastDay:null,achievements:[],interests:[],dailyDone:null,weeklyDone:null,screenSeconds:0,screenDate:today},
   children:[],skills:{},diagnosticsDone:false,diagHistory:[],
   stats:{totalCorrect:0,totalWrong:0,sessions:0},
   customContent:[],metacog:[]};
@@ -304,8 +304,7 @@ const Adaptive={
    const arr=Object.values(sk.items);
    const total=arr.reduce((a,b)=>a+b.correct+b.wrong,0)||1;
    const corr=arr.reduce((a,b)=>a+b.correct,0);
-   const speedBonus=(it.avgMs&&it.avgMs<8000)?0.03:0;
-   sk.mastery=Math.min(1,Math.round((corr/total+speedBonus)*100)/100);
+   sk.mastery=Math.min(1,Math.round((corr/total)*100)/100);
  },
  due(sk){const now=Date.now();return Object.entries(sk.items).filter(([,v])=>v.nextReview<=now).map(([k])=>k);}
 };
@@ -323,8 +322,8 @@ const Sound={
 
 /* ================= SYNC (Supabase) ================= */
 const Sync={
- async fetchProfile(id){if(!sb)return null;try{const{data}=await sb.from('profiles').select('*').eq('id',id).maybeSingle();return data||null;}catch(e){return null;}},
- async upsertProfile(s){if(!sb)return;try{const u=s.user;await sb.from('profiles').upsert({id:s.activeId,name:u.name,role:u.role,parent_id:u.parentId,age_group:u.ageGroup,pin:u.pin,xp:u.xp,streak:u.streak,last_day:u.lastDay,screen_seconds_today:u.screenSeconds,screen_date:u.screenDate,interests:u.interests||[],updated_at:new Date().toISOString()});}catch(e){}},
+ async fetchProfile(id){if(!sb)return null;try{const{data,error}=await sb.from('profiles').select('id,name,role,parent_id,age_group,xp,streak,last_day,screen_seconds_today,screen_date,interests').eq('id',id).maybeSingle();if(error)throw error;return data||null;}catch(e){console.warn('Profile fetch failed',e);return null;}},
+ async upsertProfile(s){if(!sb)return;try{const u=s.user;const{error}=await sb.from('profiles').upsert({id:s.activeId,name:u.name,role:u.role,parent_id:u.parentId,age_group:u.ageGroup,xp:u.xp,streak:u.streak,last_day:u.lastDay,screen_seconds_today:u.screenSeconds,screen_date:u.screenDate,interests:u.interests||[],updated_at:new Date().toISOString()});if(error)throw error;}catch(e){console.warn('Profile sync failed',e);}},
  async syncSkill(s,id){if(!sb)return;try{const sk=s.skills[id]||{mastery:0,levelsDone:[],items:{}};await sb.from('skill_progress').upsert({user_id:s.activeId,skill_id:id,mastery:sk.mastery,levels_done:sk.levelsDone,items:sk.items,updated_at:new Date().toISOString()});}catch(e){}},
  async loadSkills(id){if(!sb)return{};try{const{data}=await sb.from('skill_progress').select('*').eq('user_id',id);const m={};(data||[]).forEach(r=>{m[r.skill_id]={mastery:Number(r.mastery)||0,levelsDone:r.levels_done||[],items:r.items||{}};});return m;}catch(e){return{};}},
  async log(s,skillId,correct,wrong,dur,meta={}){if(!sb)return;try{await sb.from('activity_log').insert({user_id:s.activeId,skill_id:skillId,action:'session',correct,wrong,duration_sec:dur,meta});}catch(e){}},
@@ -589,7 +588,7 @@ startDiagnostic(){
    const rest=shuffle(pairs.filter(p=>!picked.includes(p)));
    while(picked.length<count&&rest.length)picked.push(rest.shift());
    picked=picked.slice(0,count);
-   return picked.map(([q,a])=>{const pool=pairs.map(x=>x[1]);const dist=shuffle([...new Set(pool)].filter(x=>x!==a)).slice(0,3);while(dist.length<3){const r=String(Math.floor(Math.random()*80)+1);if(r!==a&&!dist.includes(r))dist.push(r);}return{q,a,options:shuffle([a,...dist])};});
+   return picked.map(([q,a])=>{const dist=shuffle([...new Set(pairs.map(x=>String(x[1])))].filter(x=>x!==String(a))).slice(0,3);while(dist.length<3){const r=String(Math.floor(Math.random()*80)+1);if(r!==String(a)&&!dist.includes(r))dist.push(r);}return{q,a:String(a),options:shuffle([String(a),...dist])};});
  },
 
  startSkill(skillId){
@@ -597,8 +596,7 @@ startDiagnostic(){
    if(!sk||!this.isUnlocked(sk))return;
    const ag=ageById(this.state.user.ageGroup);
    if(ag.limit>0&&(this.state.user.screenSeconds||0)>=ag.limit*60){
-     const p=prompt('Ekran vaqti tugadi. Davom etish uchun ota-ona PIN (1234):');
-     if(p!==this.state.user.pin){Game.toast('PIN noto‘g‘ri');return;}
+     Game.toast('⏱ Bugungi ekran vaqti tugadi. Davom etish uchun ota-ona bilan kelishing.');return;
    }
    const st=Adaptive.init(this.state,skillId);
    let lvl=1;for(let i=1;i<=sk.levels;i++){if(!st.levelsDone.includes(i)){lvl=i;break;}}
@@ -854,7 +852,9 @@ startDiagnostic(){
    const total=g.session.mech==='matching'?g.session.pairs.length:g.session.mech==='memory'?g.session.totalPairs:g.session.mech==='sequence'?1:(g.session.questions?.length||g.session.words?.length||g.session.scenarios?.length||1);
    const acc=Math.round(g.correct/Math.max(1,g.correct+g.wrong)*100);
    const passed=(g.correct+g.wrong)>0&&acc>=80;
-   if(passed&&!sk.levelsDone.includes(g.lvl)){sk.levelsDone.push(g.lvl);Game.addXP(s,50);if(sk.levelsDone.length===g.sk.levels)Game.unlock(s,'first_skill');}
+   if(!g.daily&&!g.weekly&&passed&&!sk.levelsDone.includes(g.lvl)){sk.levelsDone.push(g.lvl);Game.addXP(s,50);if(sk.levelsDone.length===g.sk.levels)Game.unlock(s,'first_skill');}
+   if(g.daily){s.user.dailyDone=new Date().toISOString().slice(0,10);if(passed)Game.addXP(s,50);}
+   if(g.weekly){s.user.weeklyDone=weeklyKey(new Date());if(passed)Game.addXP(s,200);}
    if(s.stats.totalCorrect>=50)Game.unlock(s,'c50');
    if(s.stats.totalCorrect>=200)Game.unlock(s,'c200');
    if(s.user.streak>=7)Game.unlock(s,'streak7');
@@ -1061,13 +1061,39 @@ function dailyChallenge(){
  const s=UI.state;const today=new Date().toISOString().slice(0,10);
  if(s.user.dailyDone===today){Game.toast('Bugun bajarildi ✅');return;}
  const ag=ageById(s.user.ageGroup);
- const pool=[];ACADEMIES.forEach(a=>a.skills.forEach(sk=>{if(sk.ages.includes(ag.id)&&sk.mech!=='card'&&!sk.content?.gen)pool.push({a,sk});}));
- if(!pool.length){Game.toast('Bu yoshda kartalar ishlatiladi');return;}
+ const pool=[];ACADEMIES.forEach(a=>a.skills.forEach(sk=>{if(sk.ages.includes(ag.id)&&['mc','speed','audio','puzzle'].includes(sk.mech)&&!sk.content?.gen&&Array.isArray(sk.content?.[1])&&sk.content[1].length>=5)pool.push({a,sk});}));
+ if(!pool.length){Game.toast('Bu yosh uchun 5 savolli topshiriq topilmadi.');return;}
  const{a,sk}=pool[Math.floor(Math.random()*pool.length)];
- const qs=UI.buildMC(sk,1,5);if(!qs.length){Game.toast('Savol yo‘q');return;}
+ const qs=UI.buildMC(sk,1,5);if(qs.length<5){Game.toast('Topshiriq tayyorlanmadi.');return;}
  UI.currentGame={sk,ac:a,lvl:1,session:{mech:'mc',questions:qs},start:Date.now(),correct:0,wrong:0,idx:0,daily:true};
  UI.renderMC(false);UI.show('game');
 }
+
+function weeklyKey(date){
+ const d=new Date(Date.UTC(date.getFullYear(),date.getMonth(),date.getDate()));
+ const day=d.getUTCDay()||7;d.setUTCDate(d.getUTCDate()+4-day);
+ const yearStart=new Date(Date.UTC(d.getUTCFullYear(),0,1));
+ const week=Math.ceil((((d-yearStart)/86400000)+1)/7);
+ return d.getUTCFullYear()+'-W'+String(week).padStart(2,'0');
+}
+UI.startWeekly=function(){
+ const s=this.state,key=weeklyKey(new Date());
+ if(s.user.weeklyDone===key){Game.toast('Bu haftalik topshiriq bajarilgan.');return;}
+ const age=ageById(s.user.ageGroup).id,items=[];
+ ACADEMIES.forEach(a=>a.skills.forEach(sk=>{
+   if(!sk.ages.includes(age)||!['mc','speed','audio','puzzle'].includes(sk.mech)||!Array.isArray(sk.content?.[1]))return;
+   const pairs=this.getPairs(sk,1);
+   pairs.forEach(([q,answer])=>{
+     const distractors=shuffle([...new Set(pairs.map(p=>String(p[1])))].filter(x=>x!==String(answer))).slice(0,3);
+     if(distractors.length===3)items.push({q:String(q),a:String(answer),options:shuffle([String(answer),...distractors])});
+   });
+ }));
+ const questions=shuffle(items).slice(0,10);
+ if(questions.length<10){Game.toast('Haftalik challenge uchun yetarli savol mavjud emas.');return;}
+ const sk={id:'challenge.weekly',name:'Haftalik challenge',levels:1};
+ this.currentGame={sk,ac:ACADEMIES[0],lvl:1,session:{mech:'mc',questions},start:Date.now(),correct:0,wrong:0,idx:0,weekly:true};
+ this.renderMC(false);this.show('game');
+};
 
 /* ================= BOOT ================= */
 (async function boot(){
@@ -1088,7 +1114,7 @@ function dailyChallenge(){
      s.user.xp=Math.max(s.user.xp,Number(r.xp)||0);
      s.user.streak=Number(r.streak)||s.user.streak;
      s.user.lastDay=r.last_day||s.user.lastDay;
-     s.user.pin=r.pin||'1234';
+     
      s.user.interests=r.interests||[];
      s.user.screenSeconds=Number(r.screen_seconds_today)||0;
      s.user.screenDate=r.screen_date||s.user.screenDate;
