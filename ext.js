@@ -28,7 +28,7 @@ UI.renderSpeaking = function(){
       <button class="btn sm" onclick="UI.speak('${word}')">🔊 Eshiting</button>
     </div>
     <div class="ct">
-      ${SR ? `<button class="btn" onclick="UI.startSpeak('${word}')">🎤 Gapirish</button>` : `<p class="mu" style="font-size:.8rem">Bu qurilmada ovoz aniqlash mavjud emas.<br>“Eshiting”ni bosing, takrorlang, keyin “Bajardim”ni bosing.</p>`}
+      ${SR ? `<button class="btn" onclick="UI.startSpeak('${word}')">🎤 Gapirish</button>` : `<p class="mu" style="font-size:.8rem">Bu qurilmada ovoz aniqlash mavjud emas.<br>“Eshiting”ni bosing, takrorlang, keyin O‘tkazish tugmasidan foydalaning.</p>`}
       <div id="speakRes" style="margin-top:10px;min-height:24px"></div>
     </div>
     <div class="ct" style="margin-top:12px">
@@ -52,7 +52,7 @@ UI.startSpeak = function(word){
       document.getElementById('speakRes').innerHTML = `<p style="color:var(--g)">✅ Ajoyib! Eshitildi: "${heard}"</p>`;
       setTimeout(()=>this.renderSpeaking(), 900);
     } else {
-      document.getElementById('speakRes').innerHTML = `<p style="color:var(--b)">❌ Eshitildi: "${heard}". Yana urinib ko‘ring yoki “Bajardim”ni bosing.</p>`;
+      document.getElementById('speakRes').innerHTML = `<p style="color:var(--b)">❌ Eshitildi: "${heard}". Yana urinib ko‘ring yoki o‘tkazing.</p>`;
     }
   };
   rec.onerror = (e) => {
@@ -159,8 +159,7 @@ UI.startSkill = function(skillId){
   if(!sk || !this.isUnlocked(sk)) return origStartSkill(skillId);
   const ag = ageById(this.state.user.ageGroup);
   if(ag.limit > 0 && (this.state.user.screenSeconds||0) >= ag.limit*60){
-    const p = prompt('Ekran vaqti tugadi. Davom etish uchun ota-ona PIN (1234):');
-    if(p !== this.state.user.pin){ Game.toast('PIN noto‘g‘ri'); return; }
+    Game.toast('⏱ Bugungi ekran vaqti tugadi.');return;
   }
   const st = Adaptive.init(this.state, skillId);
   let lvl = 1;
